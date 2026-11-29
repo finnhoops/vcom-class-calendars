@@ -6,6 +6,7 @@
 <title>Example Review</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>try{const t=localStorage.getItem('example-review-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
 :root{
   --bg:#EEF2F4; --surface:#FFFFFF; --fg:#16232D; --muted:#5A6A76; --line:#D3DCE2;
@@ -107,6 +108,9 @@ table.nums th{background:var(--field);font-weight:700}
 .vids .vm{font-size:.85rem;color:var(--muted)}
 .vids .vw{font-size:.93rem;margin-top:2px}
 @media print{.vids{display:none}}
+.themeb{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.themeb:hover{border-color:var(--accent)}
+.hright{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 </style>
 </head>
 <body>
@@ -116,7 +120,7 @@ table.nums th{background:var(--field);font-weight:700}
       <h1>Example Review</h1>
       <p class="sub">Parts 1-2: blood typing and hemostasis, from the slides. Then a final mix of everything. <a href="Example%20Big%20Picture.pdf" download>Download the PDF</a></p>
     </div>
-    <div class="stats" id="stats" aria-live="polite"></div>
+    <div class="hright"><div class="stats" id="stats" aria-live="polite"></div><button class="themeb" type="button" id="themeb"></button></div>
   </header>
   <nav class="panel" aria-label="Parts">
     <p class="eyebrow">Parts</p>
@@ -303,6 +307,7 @@ $('#nextp').onclick=()=>goPart(ST.part===LAST?FINAL:ST.part===FINAL?1:ST.part+1)
 if(![...PARTS.map(x=>x.id),FINAL].includes(ST.part))ST.part=1;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
 window.addEventListener('pagehide',save);
+(function(){const tb=document.getElementById('themeb'),R=document.documentElement,K='example-review-theme';const cur=()=>R.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const lab=()=>{const d=cur()==='dark';tb.textContent=d?'☀ Light mode':'☾ Dark mode';tb.setAttribute('aria-label',d?'Switch to light background':'Switch to dark background')};tb.onclick=()=>{const n=cur()==='dark'?'light':'dark';R.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}lab()};matchMedia('(prefers-color-scheme: dark)').addEventListener('change',lab);lab()})();
 render();
 </script>
 </body>
