@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Make Your Study Site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#EEF2F4; --surface:#FFFFFF; --fg:#16232D; --muted:#5A6A76; --line:#D3DCE2;
+  --accent:#0E6A75; --accent-fg:#FFFFFF; --field:#F7F9FA; --mn-bg:#FFF4D6; --mn-line:#E8C35A; --big-bg:#E4F1F2;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F171C; --surface:#172229; --fg:#E4ECF0; --muted:#94A6B2; --line:#2A3A44;
+  --accent:#4FB7C2; --accent-fg:#06272B; --field:#1D2A32; --mn-bg:#33290F; --mn-line:#8A6B1E; --big-bg:#13303A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F171C; --surface:#172229; --fg:#E4ECF0; --muted:#94A6B2; --line:#2A3A44;
+  --accent:#4FB7C2; --accent-fg:#06272B; --field:#1D2A32; --mn-bg:#33290F; --mn-line:#8A6B1E; --big-bg:#13303A; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--f-display);font-weight:700;font-size:2.4rem;margin:0;line-height:1}
+h2{font-family:var(--f-display);font-weight:700;font-size:1.6rem;margin:0 0 6px;line-height:1.1}
+h3{font-family:var(--f-display);font-weight:700;font-size:1.2rem;margin:16px 0 4px}
+.sub{color:var(--muted);margin:8px 0 0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.step{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-fg);font-family:var(--f-mono);font-weight:500;margin-right:8px;font-size:.95rem;vertical-align:2px}
+p{margin:6px 0}
+ol,ul{margin:6px 0;padding-left:22px}
+li{margin:5px 0}
+code,kbd{font-family:var(--f-mono);font-size:.88em;background:var(--field);border:1px solid var(--line);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+kbd{border-bottom-width:2px}
+a{color:var(--accent)}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-fg);text-decoration:none;font-weight:700;border-radius:999px;padding:10px 20px;margin:6px 8px 4px 0}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.big{background:var(--big-bg);border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;margin:10px 0}
+.mn{background:var(--mn-bg);border:1px solid var(--mn-line);border-radius:8px;padding:12px 14px;margin:10px 0}
+.say{position:relative;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0;font-family:var(--f-mono);font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.copy{float:right;margin:-4px -4px 6px 8px;font:inherit;font-family:var(--f-body);font-size:.8rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:3px 10px;cursor:pointer}
+.os{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.os>div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--field)}
+.os b.t{display:block;font-family:var(--f-display);font-size:1.1rem}
+@media (max-width:560px){.os{grid-template-columns:1fr}}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:8px;list-style:none;padding:0}
+.feat li{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0;background:var(--field);font-size:.93rem}
+@media (max-width:560px){.feat{grid-template-columns:1fr}}
+.toc a{display:inline-block;margin:2px 10px 2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">Claude Code skill · study-site</p>
+  <h1>Turn your lecture slides into a study website</h1>
+  <p class="sub">Give Claude a folder of lecture slides and it builds a review website from them. This page walks you through the whole setup. You don't need any coding experience.</p>
+  <p><a class="btn" href="study-site.zip" download>Download the skill (study-site.zip)</a><a class="btn ghost" href="example/" target="_blank" rel="noopener">See an example site</a></p>
+</header>
+
+<section class="panel">
+  <h2>What you get</h2>
+  <ul class="feat">
+    <li><b>A tab for each lecture</b> with a "Big Picture" study guide written from your slides</li>
+    <li><b>"Watch first" YouTube videos</b> for each lecture, checked so the links work</li>
+    <li><b>Flashcards</b> sorted into memory tricks, facts, and a Missed pile</li>
+    <li><b>Checkpoint quizzes</b> that explain every wrong answer and repeat the ones you missed until you get them right</li>
+    <li><b>A Final mix</b> with questions from every lecture</li>
+    <li><b>A printable PDF</b> of all the study guides</li>
+  </ul>
+  <p>The site <b>remembers where you left off</b>, in every quiz and flashcard deck, even if you switch lectures or close it.</p>
+  <p class="toc"><b>Jump to:</b> <a href="#need">What you need</a><a href="#vscode">1. VS Code</a><a href="#claude">2. Claude Code</a><a href="#basics">3. VS Code basics</a><a href="#install">4. Install the skill</a><a href="#make">5. Make a site</a><a href="#use">6. Use it</a><a href="#help">Problems</a></p>
+</section>
+
+<section class="panel" id="need">
+  <h2>What you need</h2>
+  <ul>
+    <li>A <b>Mac or Windows computer</b>. This won't work on a phone or iPad.</li>
+    <li>A <b>paid Claude plan</b> (Pro or higher). Claude Code doesn't come with the free plan.</li>
+    <li>Your <b>lecture slides</b> as PDF or PowerPoint files, all in one folder.</li>
+    <li><b>Google Chrome or Microsoft Edge</b> (optional). It's only used to make the PDF. Without it, you still get the website.</li>
+  </ul>
+  <div class="mn"><b>Heads up:</b> building a site from several big lectures takes Claude a while, often 20 to 60 minutes, and it uses up a good share of your Claude usage limit. Start it well before you need to study.</div>
+</section>
+
+<section class="panel" id="vscode">
+  <h2><span class="step">1</span>Download and install VS Code</h2>
+  <p>VS Code (Visual Studio Code) is a free app from Microsoft. Think of it as the window you'll use to talk to Claude Code and see the files it makes.</p>
+  <ol>
+    <li>Go to <a href="https://code.visualstudio.com/download" target="_blank" rel="noopener">code.visualstudio.com/download</a> and click the download for your computer (<b>Mac</b> or <b>Windows</b>).</li>
+  </ol>
+  <div class="os">
+    <div><b class="t">Mac</b>
+      <ol>
+        <li>Open your <b>Downloads</b> folder. If the download is a .zip, double-click it to unzip it.</li>
+        <li>Drag <b>Visual Studio Code</b> into your <b>Applications</b> folder.</li>
+        <li>Open it from Applications or Launchpad. If your Mac asks "Are you sure you want to open it?", click <b>Open</b>.</li>
+      </ol></div>
+    <div><b class="t">Windows</b>
+      <ol>
+        <li>Open the installer you downloaded (<code>VSCodeUserSetup…exe</code>).</li>
+        <li>Accept the agreement and click <b>Next</b> through the screens. The defaults are fine.</li>
+        <li>Click <b>Install</b>, then <b>Finish</b>. VS Code opens.</li>
+      </ol></div>
+  </div>
+</section>
+
+<section class="panel" id="claude">
+  <h2><span class="step">2</span>Add Claude Code to VS Code</h2>
+  <ol>
+    <li>In VS Code, click the <b>Extensions</b> icon in the bar on the far left. It looks like four small squares, with one popping out. (Shortcut: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> on Mac, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> on Windows.)</li>
+    <li>In the search box, type <b>Claude Code</b>.</li>
+    <li>Pick the one made by <b>Anthropic</b> and click <b>Install</b>.</li>
+    <li>Open Claude by clicking the <b>Claude icon</b> (an orange spark ✱) at the top right of the window or in the left bar.</li>
+    <li>The first time, it asks you to <b>sign in</b>. Use the same account as your paid Claude plan. Your browser opens, you approve, and you come back to VS Code.</li>
+  </ol>
+  <p>You'll now have a <b>Claude chat panel</b> where you can type messages, like the Claude app.</p>
+</section>
+
+<section class="panel" id="basics">
+  <h2><span class="step">3</span>VS Code in two minutes</h2>
+  <p>You only need a few things:</p>
+  <h3>Open a folder</h3>
+  <p>Go to <b>File → Open Folder…</b> and pick the folder with your lecture slides. Claude works on whatever folder is open, so always open the right one first. If VS Code asks "Do you trust the authors of the files in this folder?", click <b>Yes</b>.</p>
+  <h3>The Explorer (left side)</h3>
+  <p>This lists the files in your folder. Click the <b>two-pages icon</b> at the top of the left bar to show it. New files Claude makes will appear here.</p>
+  <h3>The Claude panel</h3>
+  <p>This is where you chat. Type a message and press <kbd>Enter</kbd>. To start a new conversation, use the <b>+</b> / New chat button in the panel.</p>
+  <h3>Permission pop-ups</h3>
+  <p>Claude asks before it runs commands or creates files ("Allow this?"). Read the short description, then click <b>Yes</b> / <b>Allow</b>. If you're not sure what something does, just ask Claude, "what does that do?"</p>
+  <h3>Opening a file outside VS Code</h3>
+  <p>Right-click any file in the Explorer and choose <b>Reveal in Finder</b> (Mac) or <b>Reveal in File Explorer</b> (Windows). From there, double-click to open it normally.</p>
+  <div class="big">You never need to write code. You just tell Claude what you want in plain English.</div>
+</section>
+
+<section class="panel" id="install">
+  <h2><span class="step">4</span>Install the skill (once)</h2>
+  <ol>
+    <li><a href="study-site.zip" download>Download study-site.zip</a> and leave it in your <b>Downloads</b> folder. Don't unzip it.</li>
+    <li>In the Claude panel, paste this message and press <kbd>Enter</kbd>:</li>
+  </ol>
+  <div class="say" id="s1"><button class="copy" type="button" data-copy="s1">Copy</button>Please install the Claude Code skill in my Downloads folder: unzip study-site.zip so the study-site folder ends up at ~/.claude/skills/study-site (create the skills folder if it doesn't exist). Then check that SKILL.md is there.</div>
+  <ol start="3">
+    <li>Click <b>Allow</b> when it asks.</li>
+    <li><b>Quit and reopen VS Code</b> so Claude picks up the new skill.</li>
+  </ol>
+  <details><summary>Or do it by hand</summary>
+    <p>Unzip the file. You should get a folder named <code>study-site</code>. Move that folder into:</p>
+    <ul>
+      <li><b>Mac:</b> <code>~/.claude/skills/</code>. In Finder, press <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>, paste <code>~/.claude</code>, press Enter, and make a <code>skills</code> folder if there isn't one.</li>
+      <li><b>Windows:</b> <code>C:\Users\&lt;you&gt;\.claude\skills\</code>. Paste <code>%USERPROFILE%\.claude</code> into the File Explorer address bar, and make a <code>skills</code> folder if there isn't one.</li>
+    </ul>
+    <p>The finished path should be <code>.claude/skills/study-site/SKILL.md</code>.</p>
+  </details>
+</section>
+
+<section class="panel" id="make">
+  <h2><span class="step">5</span>Make a study site</h2>
+  <ol>
+    <li>Put all the lecture slides for one exam into <b>one folder</b>. Transcripts or class notes can go in it too.</li>
+    <li>In VS Code: <b>File → Open Folder…</b> → pick that folder.</li>
+    <li>In the Claude panel, type <code>/study-site</code> and then describe what you want. For example:</li>
+  </ol>
+  <div class="say" id="s2"><button class="copy" type="button" data-copy="s2">Copy</button>/study-site Make a review site for my Pharmacology Exam 2 from the slides in this folder. The test is next Friday. My teacher said to focus on the autonomic drugs.</div>
+  <ol start="4">
+    <li><b>Answer Claude's questions.</b> It asks things like what to call the site, whether to cover every slide or only what the teacher covered (if you have transcripts), and whether you want a "Numbers to know" section.</li>
+    <li>Let it work, and click <b>Allow</b> when it asks. When it's done, it tells you where the site is. By default it's in a folder called <b>Study Sites</b> in your home folder.</li>
+  </ol>
+  <div class="mn"><b>Things you can say afterward:</b> "Add 10 more questions to part 3." "That flashcard about X is wrong. The slide says Y." "Make the part 2 guide simpler." "Add a lecture I forgot: Week 6 slides.pdf." Your quiz progress is kept when it updates the site.</div>
+</section>
+
+<section class="panel" id="use">
+  <h2><span class="step">6</span>Study with it</h2>
+  <ul>
+    <li><b>Double-click <code>index.html</code></b> in the site's folder. It opens in your web browser. Bookmark it so you can find it again.</li>
+    <li>Your progress is saved <b>in that browser on that computer</b>. Use the same browser each time, and don't clear your browsing data, or you'll lose your progress.</li>
+    <li>The <b>Big Picture PDF</b> in the same folder is the printable version of all the study guides.</li>
+    <li>A good routine: watch the videos, read the guide, do the flashcards, then pass the checkpoint quiz. Do that for each lecture, then finish with the <b>Final mix</b>.</li>
+  </ul>
+</section>
+
+<section class="panel" id="help">
+  <h2>If something goes wrong</h2>
+  <ul>
+    <li><b>Claude doesn't know <code>/study-site</code>:</b> the skill isn't in the right place, or VS Code needs a restart. Ask Claude: "Is the study-site skill installed in ~/.claude/skills?"</li>
+    <li><b>Something about Python is missing:</b> just tell Claude to install whatever it needs. It can set up Python and the PDF tools for you. On a Mac, if a pop-up offers to install "command line developer tools", click <b>Install</b>.</li>
+    <li><b>There's no PDF, only <code>bigpicture.html</code>:</b> Chrome or Edge wasn't found. Open <code>bigpicture.html</code>, choose <b>Print</b>, then <b>Save as PDF</b>.</li>
+    <li><b>You hit your usage limit partway through:</b> wait for it to reset, then say "keep going with the study site". Claude saves its work in a <code>.site-source</code> folder next to your slides.</li>
+    <li><b>Something in the content is wrong:</b> always double-check against your slides. Claude can make mistakes. Tell it what's wrong and it will fix it and rebuild.</li>
+  </ul>
+</section>
+
+</div>
+<script>
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{
+  const t=document.getElementById(b.dataset.copy).innerText.replace(/^Copy\s*/,'').replace(/^Copied!\s*/,'');
+  const done=()=>{b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1500)};
+  try{navigator.clipboard.writeText(t).then(done,()=>{})}catch(e){}
+});
+</script>
+</body>
+</html>
