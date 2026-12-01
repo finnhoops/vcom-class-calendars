@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Secret Santa</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{--bg:#0f4a35;--bg2:#14583f;--ink:#fbf6ea;--muted:#cfe3d6;--red:#c8283a;--red2:#e0414f;--gold:#f2c14e;--kraft:#e8cfa2;--card:#fbf6ea;--card-ink:#1d2b22}
+@media (prefers-color-scheme:dark){:root{--bg:#0a2219;--bg2:#0f2e22;--muted:#a9c2b4;--card:#f3ead6}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,var(--bg2),var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{max-width:720px;margin:0 auto;padding:clamp(20px,4vw,44px) max(5vw,16px) 56px;position:relative;z-index:1}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.lights{display:flex;justify-content:space-between;height:26px;margin:0 0 6px}
+.lights i{width:10px;height:15px;border-radius:50% 50% 45% 45%;background:var(--c);margin-top:8px;box-shadow:0 0 10px var(--c);animation:tw 2.4s var(--d) infinite}
+@keyframes tw{50%{opacity:.4;box-shadow:none}}
+h1{font-family:"Mountains of Christmas",Georgia,serif;font-size:clamp(46px,10vw,70px);line-height:1.02;margin:6px 0;color:var(--gold);text-shadow:0 3px 0 #0006}
+.lede{color:var(--muted);margin:0 0 22px;max-width:52ch}
+.panel{background:var(--card);color:var(--card-ink);border-radius:18px;padding:clamp(18px,4vw,28px);box-shadow:0 10px 0 #0003}
+.panel h2{font-family:"Mountains of Christmas",Georgia,serif;font-size:36px;line-height:1.05;margin:0 0 8px;color:var(--red)}
+.panel p{margin:6px 0}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:16px 0 4px}
+.nm{font:inherit;font-weight:800;font-size:19px;border:2px solid #d9cfb8;background:#fff;color:var(--card-ink);border-radius:12px;padding:16px 12px;cursor:pointer;min-height:60px;transition:transform .15s}
+.nm:hover{border-color:var(--red);transform:translateY(-2px)}
+.nm:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+label{font-weight:800;display:block;margin:14px 0 6px}
+input{font:inherit;font-size:18px;width:100%;border:2px solid #d9cfb8;border-radius:12px;padding:12px 14px;background:#fff;color:var(--card-ink)}
+.btn{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;background:var(--red);color:#fff;min-height:48px}
+.btn:hover{background:var(--red2)}
+.btn.ghost{background:transparent;color:var(--card-ink);border:2px solid #cbbfa4}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.err{background:#fde3e5;color:#8a1626;border-radius:10px;padding:8px 12px;font-size:15px;margin-top:10px}
+.tagwrap{display:grid;place-items:center;padding:6px 0}
+.string{width:3px;height:44px;background:var(--red);margin:0 auto -6px;border-radius:2px}
+.tag{position:relative;width:min(420px,100%);background:var(--kraft);color:#3b2a14;padding:44px 26px 30px;text-align:center;box-shadow:0 12px 0 #0004;clip-path:polygon(14% 0,86% 0,100% 12%,100% 100%,0 100%,0 12%);transform-origin:50% 0;animation:swing 1.6s ease-out}
+.tag::before{content:"";position:absolute;top:16px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 4px #c9ad7c}
+.tag .to{font-size:16px;margin:8px 0 0;color:#6b5434}
+.tag .who{font-family:"Mountains of Christmas",Georgia,serif;font-size:clamp(52px,13vw,80px);line-height:1;margin:8px 0 10px;color:var(--red);overflow-wrap:anywhere}
+.tag .from{font-size:15px;color:#6b5434;margin:0}
+@keyframes swing{0%{transform:rotate(-8deg) scale(.6);opacity:0}40%{transform:rotate(5deg) scale(1);opacity:1}70%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+.center{text-align:center}
+.small{font-size:14px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.tag,.lights i{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="band">
+  <div class="lights" id="lights" aria-hidden="true"></div>
+  <h1>Secret Santa</h1>
+  <p class="lede">Tap your name, type your secret code, and find out who you're shopping for. Shh, don't tell! 🤫</p>
+  <main id="app"></main>
+</div>
+<script>
+{
+const D={"salt": "310115d9a7b8dd8d", "people": [{"n": "Anna", "c": "eed516caf2217bd26aaaff0455d465068d2d95a7619830d117e9527ef71013f3", "x": "db1f4cc3"}, {"n": "Tata", "c": "20f1f97cef9442e5ce576c9e07b8b511b54ff05eefe9a7a7cf3c790b8d7ce943", "x": "d53cfc61"}, {"n": "Lauren", "c": "554f1ed5250d1b60603926afc09adb269443ddef8b0a0a46e81cb44ad68ad3a3", "x": "1b403716"}, {"n": "Popo", "c": "89ebf2b3e7999cc6a4594ab4c0ca3d2b5ca4ab8b6440380616edaea79a878a09", "x": "6ff2505cf9"}, {"n": "Emily", "c": "293e127cb20df7f69cdc3419dd7080dda30e2c9cb12f3c2e1a5a337a8ac7e4dc", "x": "1ce4afa71991"}, {"n": "Olivia", "c": "25c4c12e06b923a1e7f0f85aae0364a2b9f9fb34a171bdd40e84dce24750f14f", "x": "1d692654f7b4"}]};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=$('#app');
+const sha=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+{const cols=['#e5534b','#f2c14e','#3fb37f','#4fa3e0'];$('#lights').innerHTML=Array.from({length:16},(_,i)=>`<i style="--c:${cols[i%4]};--d:${(i*.37%2.4).toFixed(2)}s"></i>`).join('')}
+
+function pick(){
+  app.innerHTML=`<div class="panel"><h2>Who are you?</h2><p>Tap your own name.</p>
+    <div class="names">${D.people.map((p,i)=>`<button class="nm" data-i="${i}">${esc(p.n)}</button>`).join('')}</div></div>`;
+  app.querySelectorAll('.nm').forEach(b=>b.onclick=()=>code(+b.dataset.i));
+}
+function code(i,err){
+  const p=D.people[i];
+  app.innerHTML=`<div class="panel"><h2>Hi ${esc(p.n)}! 🎄</h2>
+    <form id="f"><label for="cd">Type your secret code</label>
+    <input id="cd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your secret word">
+    ${err?`<p class="err">${esc(err)}</p>`:''}
+    <div class="row"><button class="btn" type="submit">Show me my person 🎁</button><button class="btn ghost" type="button" id="back">That's not me</button></div></form></div>`;
+  $('#cd').focus();
+  $('#back').onclick=pick;
+  $('#f').onsubmit=async e=>{e.preventDefault();
+    const c=$('#cd').value.trim().toLowerCase();
+    if(!c){code(i,'Type your code first.');return}
+    if(hex(await sha(`check|${D.salt}|${p.n}|${c}`))!==p.c){code(i,"That code doesn't match. Check with the organizer if you forgot it.");return}
+    const k=await sha(`key|${D.salt}|${p.n}|${c}`),x=p.x.match(/../g).map((h,j)=>parseInt(h,16)^k[j]);
+    reveal(p.n,new TextDecoder().decode(new Uint8Array(x)));
+  };
+}
+function reveal(me,to){
+  app.innerHTML=`<div class="tagwrap"><div class="string"></div><div class="tag" role="status">
+    <p class="to">Ho ho ho, ${esc(me)}! You are the Secret Santa for</p>
+    <p class="who">${esc(to)}</p>
+    <p class="from">Keep it a secret! 🤫</p></div></div>
+    <div class="row" style="justify-content:center"><button class="btn ghost" id="done" style="background:var(--card)">Hide it and go back</button></div>
+    <p class="small center">You can come back any time with your code to see it again.</p>`;
+  $('#done').onclick=pick;
+}
+pick();
+
+{const cv=$('#snow'),cx=cv.getContext('2d');let W,H;
+ const size=()=>{W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio};size();addEventListener('resize',size);
+ const f=Array.from({length:Math.round(Math.min(70,innerWidth/14))},()=>({x:Math.random()*W,y:Math.random()*H,r:(1+Math.random()*2.2)*devicePixelRatio,s:(.3+Math.random()*.8)*devicePixelRatio,w:Math.random()*6.3}));
+ const fr=()=>{cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.8)';for(const p of f){p.y+=p.s;p.w+=.01;p.x+=Math.sin(p.w)*.4;if(p.y>H+5){p.y=-5;p.x=Math.random()*W}cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.3);cx.fill()}requestAnimationFrame(fr)};
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)fr()}
+}
+</script>
+</body>
+</html>
