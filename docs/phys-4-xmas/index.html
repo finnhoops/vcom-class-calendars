@@ -60,7 +60,13 @@ h3{font-size:1.05rem;margin:18px 0 6px}
 .b.green{background:var(--green);color:#fff}
 .b:disabled{opacity:.5;cursor:default}
 .note{color:var(--muted);font-size:.88rem}
-.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+.star{border:1px solid var(--line);background:var(--field);color:var(--muted);border-radius:999px;padding:3px 11px;font:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}
+.star.on{background:var(--gold-soft);color:var(--gold);border-color:color-mix(in srgb,var(--gold) 50%,transparent);font-weight:700}
+.slist{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.slist li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--field);font-size:.93rem}
+.slist li .tx{flex:1}
+.search{width:100%;box-sizing:border-box;font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--fg)}
 @media (max-width:600px){.modes{grid-template-columns:1fr}}
 .mode{text-align:left;border:1px solid var(--line);background:var(--field);color:var(--fg);border-radius:10px;padding:12px 14px;font:inherit;cursor:pointer}
 .mode:hover:not(:disabled){border-color:var(--accent)}
@@ -133,10 +139,14 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const byId=Object.fromEntries(QS.map(q=>[q[0],q]));
-const ST={topics:TOPICS.map(t=>t.id),stats:{},run:null,last:null,snow:true};
+const ST={topics:TOPICS.map(t=>t.id),stats:{},run:null,last:null,snow:true,starred:[],starInit:false};
 try{Object.assign(ST,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 if(!ST.stats||typeof ST.stats!=='object')ST.stats={};
 if(!Array.isArray(ST.topics))ST.topics=TOPICS.map(t=>t.id);
+if(!Array.isArray(ST.starred))ST.starred=[];
+ST.starred=ST.starred.filter((id,i,a)=>byId[id]&&a.indexOf(id)===i);
+/* first load after the Starred list was added: star everything already missed */
+if(!ST.starInit){QS.forEach(q=>{const s=ST.stats[q[0]];if(s&&s.miss>0&&!ST.starred.includes(q[0]))ST.starred.push(q[0])});ST.starInit=true}
 if(ST.run&&(!Array.isArray(ST.run.queue)||ST.run.queue.some(id=>!byId[id])))ST.run=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
@@ -147,11 +157,17 @@ const explain=q=>q[4].replace(/\s*\[[^\]]*\]\s*$/,'');
 function slidesOf(q){const s=srcOf(q),m=s.match(/^(Blood Typing|Hemostasis|Transfusion|IVF|Acid-Base|Renal) (s.*)$/);if(!m)return[];
   const out=[];m[2].replace(/s?(\d+)(?:\s*[-–]\s*(\d+))?/g,(x,a,b)=>{a=+a;b=b?+b:a;for(let n=a;n<=Math.min(b,a+3);n++)out.push(m[1]+'|'+n);return x});return out}
 const topicName=id=>(TOPICS.find(t=>t.id===id)||{}).name||'';
+const isStar=id=>ST.starred.includes(id);
+const starBtn=id=>`<button class="star${isStar(id)?' on':''}" type="button" data-s="${id}" aria-pressed="${isStar(id)}">${isStar(id)?'★ Starred':'☆ Star'}</button>`;
+function toggleStar(id){ST.starred=isStar(id)?ST.starred.filter(x=>x!==id):[...ST.starred,id];save();
+  document.querySelectorAll(`.star[data-s="${id}"]`).forEach(b=>{const on=isStar(id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'★ Starred':'☆ Star'});
+  const c=$('#starcount');if(c)c.textContent=ST.starred.length}
+document.addEventListener('click',e=>{const b=e.target.closest('.star[data-s]');if(b){e.preventDefault();toggleStar(b.dataset.s)}});
 const missedEver=()=>QS.filter(q=>{const s=ST.stats[q[0]];return s&&s.miss>0&&!s.cleared});
 
 /* ---------- home ---------- */
 function home(){
-  const pool=QS.filter(q=>ST.topics.includes(q[1])),mis=missedEver().filter(q=>ST.topics.includes(q[1]));
+  const pool=QS.filter(q=>ST.topics.includes(q[1])),mis=missedEver().filter(q=>ST.topics.includes(q[1])),stp=ST.starred.filter(id=>ST.topics.includes(byId[id][1]));
   const seen=QS.filter(q=>ST.stats[q[0]]).length;
   $('#app').innerHTML=`
   ${ST.run?`<section class="panel" style="border-color:var(--gold)"><p class="eyebrow">Unwrap where you left off</p>
@@ -168,34 +184,69 @@ function home(){
     <h2>How much tonight?</h2>
     <div class="modes">
       <button class="mode" type="button" data-m="all" ${pool.length?'':'disabled'}><b>🎄 Everything</b><span>All ${pool.length} questions, shuffled</span></button>
-      <button class="mode" type="button" data-m="quick" ${pool.length?'':'disabled'}><b>⭐ Quick 25</b><span>Unseen and missed questions first</span></button>
+      <button class="mode" type="button" data-m="quick" ${pool.length?'':'disabled'}><b>🎅 Quick 25</b><span>Unseen and missed questions first</span></button>
       <button class="mode" type="button" data-m="miss" ${mis.length?'':'disabled'}><b>🧊 My mistakes</b><span>${mis.length?mis.length+' question'+(mis.length>1?'s':'')+' to get right on the first try':'Nothing missed yet'}</span></button>
+      <button class="mode" type="button" data-m="star" ${stp.length?'':'disabled'}><b>⭐ My starred list</b><span>${stp.length?stp.length+' starred question'+(stp.length>1?'s':'')+'. They stay until you take them off':'Star questions to practice them here'}</span></button>
     </div>
-    <p class="note" style="margin-top:12px">If you get one wrong, you see why every choice is right or wrong, and the question comes back a few questions later until you get it. Your place is saved even if you close the page. Keys: <kbd>A</kbd>–<kbd>D</kbd> to answer, <kbd>Enter</kbd> for next.</p>
+    <p class="note" style="margin-top:12px">Anything you miss the first time you see it is starred for you automatically. Tap <b>☆ Star</b> on any question to add it, or <b>★ Starred</b> to take it off.</p>
+    <p class="note">If you get one wrong, you see why every choice is right or wrong, and the question comes back a few questions later until you get it. Your place is saved even if you close the page. Keys: <kbd>A</kbd>–<kbd>D</kbd> to answer, <kbd>Enter</kbd> for next.</p>
   </section>
   <section class="panel">
     <p class="eyebrow">Your record</p>
     <div class="row" style="justify-content:space-between"><span>${seen} of ${QS.length} questions seen · ${missedEver().length} still to fix</span>
     <span class="row">${ST.last?'<button class="tb" type="button" id="lastrep">Last report</button>':''}<button class="tb" type="button" id="allrep" ${seen?'':'disabled'}>All-time report</button><button class="tb" type="button" id="reset">Reset everything</button></span></div>
+  </section>
+  <section class="panel">
+    <p class="eyebrow">Your starred list</p>
+    <div class="row" style="justify-content:space-between"><span><b id="starcount">${ST.starred.length}</b> starred questions across all lectures</span><button class="b ghost" type="button" id="editstar">⭐ See and edit my starred list</button></div>
   </section>`;
   $('#tp').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=+b.dataset.t;ST.topics=ST.topics.includes(t)?ST.topics.filter(x=>x!==t):[...ST.topics,t];save();home()});
   $('#all').onclick=()=>{ST.topics=TOPICS.map(t=>t.id);save();home()};
   $('#none').onclick=()=>{ST.topics=[];save();home()};
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>startRun(b.dataset.m));
+  $('#editstar').onclick=()=>starView('');
   if($('#resume'))$('#resume').onclick=()=>{render();toTop()};
   if($('#endrun'))$('#endrun').onclick=()=>finish();
   if($('#lastrep'))$('#lastrep').onclick=()=>report(ST.last,false);
   $('#allrep').onclick=()=>report(null,true);
-  const r=$('#reset');r.onclick=()=>{if(r.dataset.c){ST.stats={};ST.run=null;ST.last=null;save();home()}else{r.dataset.c=1;r.textContent='Tap again to erase all progress'}};
+  const r=$('#reset');r.onclick=()=>{if(r.dataset.c){ST.stats={};ST.run=null;ST.last=null;ST.starred=[];save();home()}else{r.dataset.c=1;r.textContent='Tap again to erase all progress'}};
 }
 function startRun(m){
   const pool=QS.filter(q=>ST.topics.includes(q[1]));let list,label;
   if(m==='all'){list=shuffle(pool);label='Everything run'}
   else if(m==='quick'){const mis=shuffle(pool.filter(q=>(ST.stats[q[0]]||{}).miss&&!(ST.stats[q[0]]||{}).cleared)),un=shuffle(pool.filter(q=>!ST.stats[q[0]])),rest=shuffle(pool.filter(q=>ST.stats[q[0]]&&!mis.includes(q)));
     list=[...mis,...un,...rest].slice(0,25);label='Quick 25'}
+  else if(m==='star'){list=shuffle(ST.starred.map(id=>byId[id]).filter(q=>ST.topics.includes(q[1])));label='Starred run'}
   else{list=shuffle(missedEver().filter(q=>ST.topics.includes(q[1])));label='Mistakes run'}
   ST.run={label,queue:list.map(q=>q[0]),pos:0,firstRight:0,first:{},missed:{},cur:null,started:Date.now()};
   save();render();toTop();
+}
+/* ---------- starred list editor ---------- */
+function starView(qry){
+  const S=ST.starred.map(id=>byId[id]);
+  const li=q=>`<li><span class="tx"><span class="tag">${TOPICS.find(t=>t.id===q[1]).icon} ${esc(topicName(q[1]))}</span> ${esc(q[2])}</span>${starBtn(q[0])}</li>`;
+  $('#app').innerHTML=`<section class="panel">
+    <div class="row" style="justify-content:space-between"><p class="eyebrow" style="margin:0">Your starred list</p><button class="tb" type="button" id="home">☰ Menu</button></div>
+    <h2>⭐ Starred questions (<span id="starcount">${S.length}</span>)</h2>
+    <p class="note">Questions you missed the first time are added for you. Tap <b>★ Starred</b> to take one off, or search below to add more. Starred questions stay on the list until you take them off, even when you get them right.</p>
+    ${S.length?`<ul class="slist">${TOPICS.map(t=>S.filter(q=>q[1]===t.id).map(li).join('')).join('')}</ul>`:'<p class="note">Nothing starred yet.</p>'}
+    <div class="row" style="margin-top:10px">${S.length?'<button class="b primary" type="button" id="gostar">Practice all starred</button>':''}${S.length?'<button class="tb" type="button" id="clrstar">Clear the whole list</button>':''}</div>
+  </section>
+  <section class="panel">
+    <p class="eyebrow">Add questions</p>
+    <h2>Find a question to star</h2>
+    <input class="search" id="sq" type="search" placeholder="Type a word, like platelet, sodium or ADH" value="${esc(qry)}" autocomplete="off">
+    <div id="sres"></div>
+  </section>`;
+  const run=()=>{const v=$("#sq").value.trim().toLowerCase();
+    if(v.length<2){$('#sres').innerHTML='<p class="note">Type at least 2 letters. You can also star any question while you quiz.</p>';return}
+    const hits=QS.filter(q=>(q[2]+' '+q[3]+' '+q[4]).toLowerCase().includes(v));
+    $('#sres').innerHTML=hits.length?`<p class="note">${hits.length} match${hits.length>1?'es':''}${hits.length>40?', showing the first 40':''}</p><ul class="slist">${hits.slice(0,40).map(li).join('')}</ul>`:'<p class="note">No questions match that.</p>'};
+  $('#sq').oninput=run;run();
+  $('#home').onclick=()=>{home();toTop()};
+  if($('#gostar'))$('#gostar').onclick=()=>{ST.topics=TOPICS.map(t=>t.id);startRun('star')};
+  const c=$('#clrstar');if(c)c.onclick=()=>{if(c.dataset.c){ST.starred=[];save();starView($('#sq').value)}else{c.dataset.c=1;c.textContent='Tap again to clear all stars'}};
+  toTop();
 }
 const toTop=()=>window.scrollTo({top:0,behavior:'smooth'});
 
@@ -211,7 +262,7 @@ function render(){
     <div class="row" style="justify-content:space-between"><p class="eyebrow" style="margin:0">${esc(R.label)}</p><button class="tb" type="button" id="home">☰ Menu</button></div>
     <div class="cane" style="margin-top:10px" aria-hidden="true"><i style="width:${done/uniq*100}%"></i></div>
     <div class="qmeta"><span>${done} of ${uniq} done · ${R.queue.length-R.pos} cards left in the pile</span><span>${R.firstRight} right first try</span></div>
-    <div class="row"><span class="tag">${TOPICS.find(t=>t.id===Q[1]).icon} ${esc(topicName(Q[1]))}</span>${again?'<span class="tag again">↺ Coming back around</span>':''}</div>
+    <div class="row"><span class="tag">${TOPICS.find(t=>t.id===Q[1]).icon} ${esc(topicName(Q[1]))}</span>${again?'<span class="tag again">↺ Coming back around</span>':''}<span style="margin-left:auto">${starBtn(id)}</span></div>
     <p class="q">${esc(Q[2])}</p>
     <div class="opts">${C.order.map((k,i)=>`<button class="opt" type="button" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${esc(opt(k))}</span></button>`).join('')}</div>
     <div class="fb" id="fb" hidden></div></section>`;
@@ -222,7 +273,8 @@ function render(){
 function answer(i){
   const R=ST.run,C=R.cur;if(!C||C.pick!==null)return;
   C.pick=i;const id=C.id,ok=C.order[i]<0,s=ST.stats[id]||(ST.stats[id]={seen:0,miss:0,right:0,cleared:false});
-  s.seen++;
+  const firstEver=s.seen===0;s.seen++;
+  if(!ok&&firstEver&&!isStar(id)){toggleStar(id);C.auto=1}
   const firstTime=R.first[id]===undefined;
   if(firstTime){R.first[id]=ok?1:0;if(ok)R.firstRight++}
   if(ok){s.right++;if(s.miss&&firstTime)s.cleared=true}
@@ -239,7 +291,7 @@ function showFb(){
     ?`<p class="verdict ok">${pick(['Nice! 🎄','Correct! ⭐','Jolly good! 🎁','Nailed it! ❄️'],C.id)}</p><p class="why"><b>Why it's right:</b> ${esc(explain(Q))}</p>
       <details><summary>Why the others are wrong</summary><ul class="whys">${others}</ul></details>`
     :`<p class="verdict no">Not quite 🧊</p><p class="why"><b>The answer is ${'ABCD'[C.order.indexOf(-1)]}: ${esc(Q[3])}.</b> ${esc(explain(Q))}</p>
-      <h3>Why the others are wrong</h3><ul class="whys">${others}</ul><p class="note">This one will come back in a few questions.</p>`;
+      <h3>Why the others are wrong</h3><ul class="whys">${others}</ul><p class="note">This one will come back in a few questions.${C.auto?' It was also added to your ⭐ starred list.':''}</p>`;
   fb.innerHTML+=`<p class="src">Source: ${esc(srcOf(Q))}${slideTitle(Q)}</p><div class="row" style="margin-top:10px"><button class="b primary" type="button" id="nx">${R.pos+1>=R.queue.length?'Finish and see my report 🎁':'Next question →'}</button></div>`;
   const nx=$('#nx');nx.onclick=next;nx.focus({preventScroll:true});
 }
@@ -285,10 +337,11 @@ function report(L,allTime){
     ${weak.length?`<ul class="list">${weak.map(x=>`<li><b>${esc(x.t.name)}</b><span class="pill bad">${x.ok}/${x.n}</span></li>`).join('')}</ul>`:'<p class="note">No lecture under 65%. Nice.</p>'}
     ${spots.length?`<h3>📌 Slides to re-read</h3><p class="note" style="margin:0">Where your misses came from, most first.</p><ul class="list">${spots.map(([k,v])=>`<li>${spotName(k)} <span class="pill bad">${v.length} missed</span></li>`).join('')}</ul>`:''}
     ${tough.length?`<h3>🔁 Took more than one try</h3><ul class="list">${tough.map(r=>`<li>${esc(r.q[2])} <span class="note">→ ${esc(r.q[3])}</span> <span class="pill mid">${r.miss}× wrong</span></li>`).join('')}</ul>`:''}
-    ${wrongList.length?`<details><summary>Every question you missed (${rows.filter(r=>!r.right).length})</summary><ul class="list">${wrongList.map(r=>`<li>${esc(r.q[2])}<br><span class="note">Answer: ${esc(r.q[3])}</span></li>`).join('')}</ul></details>`:''}
-    <div class="row" style="margin-top:16px">${missedEver().length?`<button class="b primary" type="button" id="gomiss">Practice my mistakes (${missedEver().length})</button>`:''}<button class="b ghost" type="button" id="gohome">Back to menu</button></div>
+    ${wrongList.length?`<details><summary>Every question you missed (${rows.filter(r=>!r.right).length})</summary><ul class="list">${wrongList.map(r=>`<li>${esc(r.q[2])} ${starBtn(r.q[0])}<br><span class="note">Answer: ${esc(r.q[3])}</span></li>`).join('')}</ul></details>`:''}
+    <div class="row" style="margin-top:16px">${missedEver().length?`<button class="b primary" type="button" id="gomiss">Practice my mistakes (${missedEver().length})</button>`:''}${ST.starred.length?`<button class="b ghost" type="button" id="gostar2">Practice starred (${ST.starred.length})</button>`:''}<button class="b ghost" type="button" id="gohome">Back to menu</button></div>
   </section>`;
   if($('#gomiss'))$('#gomiss').onclick=()=>{ST.topics=TOPICS.map(t=>t.id);startRun('miss')};
+  if($('#gostar2'))$('#gostar2').onclick=()=>{ST.topics=TOPICS.map(t=>t.id);startRun('star')};
   $('#gohome').onclick=()=>{home();toTop()};
   toTop();
 }
