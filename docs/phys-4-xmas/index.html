@@ -267,10 +267,12 @@ function render(){
   if(R.pos>=R.queue.length){finish();return}
   const id=R.queue[R.pos],Q=byId[id];
   if(!R.cur||R.cur.id!==id||R.cur.pos!==R.pos){R.cur={id,pos:R.pos,order:shuffle([-1,0,1,2]),pick:null};save()}
+  const H=R.hist||[];if(!(R.back>0&&R.back<=H.length))R.back=0;
+  if(R.back)return renderPast();
   const C=R.cur,opt=k=>k<0?Q[3]:Q[5][k][0];
   const uniq=new Set(R.queue).size,done=Object.keys(R.first).length,again=R.first[id]!==undefined;
   $('#app').innerHTML=`<section class="panel" id="qp">
-    <div class="row" style="justify-content:space-between"><p class="eyebrow" style="margin:0">${esc(R.label)}</p><button class="tb" type="button" id="home">☰ Menu</button></div>
+    <div class="row" style="justify-content:space-between;margin-top:0">${H.length?'<button class="tb" type="button" id="bk" aria-label="Previous question">← Back</button>':'<span></span>'}<button class="tb" type="button" id="home">☰ Menu</button></div><p class="eyebrow" style="margin:10px 0 0">${esc(R.label)}</p>
     <div class="cane" style="margin-top:10px" aria-hidden="true"><i style="width:${done/uniq*100}%"></i></div>
     <div class="qmeta"><span>${done} of ${uniq} done · ${R.queue.length-R.pos} cards left in the pile</span><span>${R.firstRight} right first try</span></div>
     <div class="row"><span class="tag">${TOPICS.find(t=>t.id===Q[1]).icon} ${esc(topicName(Q[1]))}</span>${again?'<span class="tag again">↺ Coming back around</span>':''}<span style="margin-left:auto">${starBtn(id)}</span></div>
@@ -278,8 +280,22 @@ function render(){
     <div class="opts">${C.order.map((k,i)=>`<button class="opt" type="button" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${esc(opt(k))}</span></button>`).join('')}</div>
     <div class="fb" id="fb" hidden></div></section>`;
   $('#home').onclick=()=>{home();toTop()};
+  if($('#bk'))$('#bk').onclick=()=>goBack(1);
   document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
   if(C.pick!==null)showFb();
+}
+function goBack(d){const R=ST.run,H=R.hist||[];R.back=Math.max(0,Math.min(H.length,(R.back||0)+d));save();render();$('#qp')&&$('#qp').scrollIntoView({behavior:'smooth',block:'start'})}
+function renderPast(){
+  const R=ST.run,H=R.hist,C=H[H.length-R.back],Q=byId[C.id],opt=k=>k<0?Q[3]:Q[5][k][0];
+  $('#app').innerHTML=`<section class="panel" id="qp">
+    <div class="row" style="justify-content:space-between;margin-top:0">${R.back<H.length?'<button class="tb" type="button" id="bk" aria-label="Previous question">← Back</button>':'<span></span>'}<button class="tb" type="button" id="home">☰ Menu</button></div><p class="eyebrow" style="margin:10px 0 0">Looking back · ${R.back===1?'last question':R.back+' questions ago'}</p>
+    <div class="row"><span class="tag">${TOPICS.find(t=>t.id===Q[1]).icon} ${esc(topicName(Q[1]))}</span><span class="tag again">👀 Already answered · just for review</span><span style="margin-left:auto">${starBtn(C.id)}</span></div>
+    <p class="q">${esc(Q[2])}</p>
+    <div class="opts">${C.order.map((k,i)=>`<button class="opt" type="button" data-i="${i}" disabled><span class="k">${'ABCD'[i]}</span><span>${esc(opt(k))}</span></button>`).join('')}</div>
+    <div class="fb" id="fb" hidden></div></section>`;
+  $('#home').onclick=()=>{home();toTop()};
+  if($('#bk'))$('#bk').onclick=()=>goBack(1);
+  showFb(C,true);
 }
 function answer(i){
   const R=ST.run,C=R.cur;if(!C||C.pick!==null)return;
@@ -293,8 +309,8 @@ function answer(i){
     const gap=4+Math.floor(Math.random()*4),at=Math.min(R.pos+1+gap,R.queue.length);R.queue.splice(at,0,id)}
   save();showFb();
 }
-function showFb(){
-  const R=ST.run,C=R.cur,Q=byId[C.id],ok=C.order[C.pick]<0,opt=k=>k<0?Q[3]:Q[5][k][0];
+function showFb(C0,past){
+  const R=ST.run,C=C0||R.cur,Q=byId[C.id],ok=C.order[C.pick]<0,opt=k=>k<0?Q[3]:Q[5][k][0];
   document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(C.order[j]<0)b.classList.add('right');else if(j===C.pick)b.classList.add('wrong')});
   const others=C.order.filter(k=>k>=0).map(k=>`<li class="${C.order[C.pick]===k?'mine':''}"><b>${'ABCD'[C.order.indexOf(k)]}. ${esc(Q[5][k][0])}${C.order[C.pick]===k?' (your pick)':''}</b>${esc(Q[5][k][1])}</li>`).join('');
   const fb=$('#fb');fb.hidden=false;
@@ -302,13 +318,15 @@ function showFb(){
     ?`<p class="verdict ok">${pick(['Nice! 🎄','Correct! ⭐','Jolly good! 🎁','Nailed it! ❄️'],C.id)}</p><p class="why"><b>Why it's right:</b> ${esc(explain(Q))}</p>
       <details><summary>Why the others are wrong</summary><ul class="whys">${others}</ul></details>`
     :`<p class="verdict no">Not quite 🧊</p><p class="why"><b>The answer is ${'ABCD'[C.order.indexOf(-1)]}: ${esc(Q[3])}.</b> ${esc(explain(Q))}</p>
-      <h3>Why the others are wrong</h3><ul class="whys">${others}</ul><p class="note">This one will come back in a few questions.${C.auto?' It was also added to your ⭐ starred list.':''}</p>`;
+      <h3>Why the others are wrong</h3><ul class="whys">${others}</ul><p class="note">${past?'This one was added back into your pile.':'This one will come back in a few questions.'}${C.auto?' It was also added to your ⭐ starred list.':''}</p>`;
+  if(past){fb.innerHTML+=`<p class="src">Source: ${esc(srcOf(Q))}${slideTitle(Q)}</p><div class="row" style="margin-top:10px"><button class="b primary" type="button" id="nx">${R.back>1?'Forward →':'Back to my current question →'}</button>${R.back>1?'<button class="b ghost" type="button" id="cur">Jump to my current question</button>':''}</div>`;
+    const nx=$('#nx');nx.onclick=()=>goBack(-1);nx.focus({preventScroll:true});if($('#cur'))$('#cur').onclick=()=>goBack(-R.back);return}
   fb.innerHTML+=`<p class="src">Source: ${esc(srcOf(Q))}${slideTitle(Q)}</p><div class="row" style="margin-top:10px"><button class="b primary" type="button" id="nx">${R.pos+1>=R.queue.length?'Finish and see my report 🎁':'Next question →'}</button></div>`;
   const nx=$('#nx');nx.onclick=next;nx.focus({preventScroll:true});
 }
 const pick=(a,id)=>a[[...id].reduce((s,c)=>s+c.charCodeAt(0),0)%a.length];
 function slideTitle(Q){const s=slidesOf(Q)[0];return s&&TITLES[s]?' · “'+esc(TITLES[s])+'”':''}
-function next(){const R=ST.run;R.pos++;R.cur=null;save();render();$('#qp')&&$('#qp').scrollIntoView({behavior:'smooth',block:'start'})}
+function next(){const R=ST.run,C=R.cur;if(C&&C.pick!==null){(R.hist||(R.hist=[])).push({id:C.id,order:C.order,pick:C.pick,auto:C.auto||0});if(R.hist.length>50)R.hist.shift()}R.back=0;R.pos++;R.cur=null;save();render();$('#qp')&&$('#qp').scrollIntoView({behavior:'smooth',block:'start'})}
 
 /* ---------- report ---------- */
 function finish(){
@@ -358,6 +376,10 @@ function report(L,allTime){
 }
 
 document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const R=ST.run;if(!R||!R.cur||!$('#qp'))return;
+  if(e.target&&e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowLeft'&&$('#bk')){e.preventDefault();goBack(1);return}
+  if(e.key==='ArrowRight'&&R.back>0){e.preventDefault();goBack(-1);return}
+  if(R.back>0)return;
   const k=e.key.toUpperCase();
   if(R.cur.pick===null&&'ABCD'.includes(k)&&k.length===1){answer('ABCD'.indexOf(k));return}
   if(R.cur.pick!==null&&e.key==='Enter'&&document.activeElement&&document.activeElement.id!=='nx'){e.preventDefault();next()}});
