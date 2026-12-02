@@ -272,7 +272,7 @@ function dscore(ok,flip){const r=ST.dr.run,C=r.cur,x=DRUGS[C.i],t=ST.dr.stat[x.d
   if(flip){t.m=Math.max(0,t.m-1);t.r++;if(r.first[C.i]===0){r.first[C.i]=1;r.right++}const k=r.queue.lastIndexOf(C.i);if(k>r.pos)r.queue.splice(k,1);t.cl=true;
     const w=r.wrong[C.i];if(w){w.pop();if(!w.length)delete r.wrong[C.i]}
     if(C.auto&&dIsStar(x.d)){dToggleStar(x.d);C.auto=0}return}
-  const firstEver=(t.r+t.m)===0,first=r.first[C.i]===undefined;
+  const firstEver=(t.r+t.m)===0,first=r.first[C.i]===undefined;C.wasFirst=first;C.firstEver=firstEver;
   if(first)r.first[C.i]=ok?1:0;
   if(ok){t.r++;if(first)r.right++;if(t.m)t.cl=true}
   else{t.m++;t.cl=false;(r.wrong[C.i]||(r.wrong[C.i]=[])).push(C.ans&&C.ans.trim()?C.ans.trim():'(I don\'t know)');
@@ -281,13 +281,20 @@ function dscore(ok,flip){const r=ST.dr.run,C=r.cur,x=DRUGS[C.i],t=ST.dr.stat[x.d
 function dfb(){const r=ST.dr.run,C=r.cur,x=DRUGS[C.i],f=$('#dfb'),ok=C.res==='ok';
   const v=ok?`<p class="verdict ok">✓ Correct!</p>`:C.res==='close'?`<p class="verdict no">Close, but be more specific</p>`:`<p class="verdict no">✗ Not quite</p>`;
   f.innerHTML=`<div class="fb" style="margin-top:12px">${v}
-    ${!ok&&C.ans&&C.ans.trim()?`<p class="note">You typed: <b>${esc(C.ans)}</b></p>`:''}
+    ${!ok&&C.ans&&C.ans.trim()?`<p class="note">You typed: <b>${esc(C.ans)}</b>${C.self?' (you marked it wrong)':''}</p>`:''}
     <p style="margin:8px 0 4px"><b>Type:</b> ${esc(x.c)}</p>
     <p style="margin:4px 0"><b>Used for:</b> ${esc(x.u)}</p>
     ${ok?'':`<p class="note">This one will come back in a few drugs.${C.auto?' It was also added to your ★ starred list.':''}</p>`}
-    <div class="row" style="margin-top:12px"><button class="b primary" type="button" id="dnext">${r.pos+1>=r.queue.length?'Finish and see my report':'Next drug →'}</button>${!ok&&C.ans&&C.ans.trim()?'<button class="b ghost" type="button" id="dmine">I was right, count it</button>':''}</div></div>`;
+    <div class="row" style="margin-top:12px"><button class="b primary" type="button" id="dnext">${r.pos+1>=r.queue.length?'Finish and see my report':'Next drug →'}</button>${!ok&&!C.self&&C.ans&&C.ans.trim()?'<button class="b ghost" type="button" id="dmine">I was right, count it</button>':''}${ok?'<button class="b ghost" type="button" id="dwrong">✗ Count it as wrong</button>':''}</div></div>`;
   const n=$('#dnext');n.onclick=()=>{r.pos++;r.cur=null;save();renderDrill();$('#drill').scrollIntoView({behavior:'smooth',block:'start'})};n.focus({preventScroll:true});
-  if($('#dmine'))$('#dmine').onclick=()=>{C.res='ok';dscore(true,true);save();renderDrill()}}
+  if($('#dmine'))$('#dmine').onclick=()=>{C.res='ok';dscore(true,true);save();renderDrill()};
+  if($('#dwrong'))$('#dwrong').onclick=()=>{dmarkWrong();save();renderDrill()}}
+function dmarkWrong(){const r=ST.dr.run,C=r.cur,x=DRUGS[C.i],t=ST.dr.stat[x.d]||(ST.dr.stat[x.d]={r:0,m:0,cl:false});
+  C.res='no';C.self=1;t.r=Math.max(0,t.r-1);t.m++;t.cl=false;
+  if(C.wasFirst&&r.first[C.i]===1){r.first[C.i]=0;r.right=Math.max(0,r.right-1)}
+  (r.wrong[C.i]||(r.wrong[C.i]=[])).push((C.ans&&C.ans.trim()?C.ans.trim():'')+' (you marked it wrong)');
+  if(!dIsStar(x.d)){dToggleStar(x.d);C.auto=1}
+  const at=Math.min(r.pos+1+4+Math.floor(Math.random()*4),r.queue.length);r.queue.splice(at,0,C.i)}
 
 /* --- finish + diagnostics --- */
 function dFinish(){const r=ST.dr.run;if(!r){renderDrill();return}
