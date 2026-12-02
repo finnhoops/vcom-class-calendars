@@ -217,6 +217,11 @@ const dStarBtn=(d,sm)=>`<button class="chip" type="button" data-dstar="${esc(d)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dstar]');if(b){e.preventDefault();dToggleStar(b.dataset.dstar)}});
 
 const dpool=()=>DRUGS.map((x,i)=>i).filter(i=>ST.dr.secs.includes(DRUGS[i].s));
+const dchunks=k=>{const p=dpool(),s=Math.ceil(p.length/k);return Array.from({length:k},(_,i)=>p.slice(i*s,(i+1)*s)).filter(c=>c.length)};
+const dchunkLab=(k,i)=>(k===2?'Half':'Quarter')+' '+(i+1)+' of '+k;
+function dchunkHtml(){if(dpool().length<8)return '';const sc=ST.dr.chunks||{};
+  return `<p class="note" style="margin:14px 0 6px"><b>Or study a smaller set.</b> Each set is a fixed slice of the list (in list order), so you can work through it piece by piece:</p>`+
+  [2,4].map(k=>`<div class="row" style="margin-top:6px">${dchunks(k).map((c,i)=>{const l=dchunkLab(k,i),v=sc[l];return `<button class="chip" type="button" data-chunk="${k}-${i}" style="text-align:left;line-height:1.3"><b>${l}</b> (${c.length})${v!=null?' · last '+v+'%':''}<br><span style="font-size:.78rem;opacity:.8">${esc(DRUGS[c[0]].d)} → ${esc(DRUGS[c[c.length-1]].d)}</span></button>`}).join('')}</div>`).join('')}
 const dmissed=()=>dpool().filter(i=>{const t=ST.dr.stat[DRUGS[i].d];return t&&t.m>0&&!t.cl});
 const dstarIdx=()=>ST.dr.starred.map(d=>DIDX[d]).filter(i=>i!==undefined);
 function dshuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -233,10 +238,11 @@ function renderDrill(){
      <p class="note" style="margin:10px 0 6px">Sections to include (tap to turn on or off):</p>
      <div class="row">${DSECS.map(s=>`<button class="chip" type="button" data-sec="${esc(s)}" aria-pressed="${ST.dr.secs.includes(s)}">${esc(s)} (${DRUGS.filter(x=>x.s===s).length})</button>`).join('')}</div>
      <div class="row" style="margin-top:14px"><button class="b primary" type="button" id="dgo" ${pool.length?'':'disabled'}>Start (${pool.length} drugs)</button>${ns?`<button class="b ghost" type="button" id="dstar">★ Practice starred (${ns})</button>`:''}${miss?`<button class="b ghost" type="button" id="dmiss">Practice the ones I missed (${miss})</button>`:''}</div>
+     ${dchunkHtml()}
      <div class="row" style="margin-top:10px;justify-content:space-between"><span class="note"><b id="dstarcount">${ST.dr.starred.length}</b> starred drugs</span><span class="row" style="margin:0"><button class="b ghost" type="button" id="dedit">★ See and edit my starred list</button>${Object.keys(ST.dr.stat).length?'<button class="b ghost" type="button" id="dall">📊 All-time report</button>':''}${ST.dr.last?'<button class="b ghost" type="button" id="dlast">Last run\'s report</button>':''}<button class="b ghost" type="button" id="dlist">See the whole list</button></span></div>
      <div id="dtab"></div>`;
     g.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{const s=b.dataset.sec;ST.dr.secs=ST.dr.secs.includes(s)?ST.dr.secs.filter(x=>x!==s):[...ST.dr.secs,s];save();renderDrill()});
-    $('#dgo').onclick=()=>dstart(pool,'Shuffle');if($('#dmiss'))$('#dmiss').onclick=()=>dstart(dmissed(),'Missed drugs');if($('#dstar'))$('#dstar').onclick=()=>dstart(dstarIdx(),'Starred drugs');
+    $('#dgo').onclick=()=>dstart(pool,'Shuffle');g.querySelectorAll('[data-chunk]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.chunk.split('-').map(Number);dstart(dchunks(k)[i],dchunkLab(k,i))});if($('#dmiss'))$('#dmiss').onclick=()=>dstart(dmissed(),'Missed drugs');if($('#dstar'))$('#dstar').onclick=()=>dstart(dstarIdx(),'Starred drugs');
     $('#dedit').onclick=()=>{ST.dr.view='stars';save();renderDrill()};
     if($('#dall'))$('#dall').onclick=()=>{ST.dr.view='alltime';save();renderDrill()};
     if($('#dlast'))$('#dlast').onclick=()=>{ST.dr.view='report';save();renderDrill()};
@@ -287,6 +293,7 @@ function dFinish(){const r=ST.dr.run;if(!r){renderDrill();return}
   if(ids.length){const secs={};ids.forEach(i=>{const s=DRUGS[i].s,o=secs[s]||(secs[s]={n:0,r:0});o.n++;if(r.first[i])o.r++});
     ST.dr.last={label:r.label||'Shuffle',n:ids.length,right:r.right,mins:Math.max(1,Math.round((Date.now()-(r.started||Date.now()))/60000)),secs,
       wrong:Object.entries(r.wrong).map(([i,a])=>({d:DRUGS[i].d,a})),unseen:new Set(r.queue.slice(r.pos)).size,when:Date.now()};
+    if(/^(Half|Quarter) /.test(ST.dr.last.label))(ST.dr.chunks||(ST.dr.chunks={}))[ST.dr.last.label]=Math.round(ST.dr.last.right/ST.dr.last.n*100);
     ST.dr.view='report'}
   ST.dr.run=null;save();renderDrill();$('#drill').scrollIntoView({behavior:'smooth',block:'start'})}
 const dbar=p=>`<span style="display:inline-block;width:90px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle;margin-right:6px"><span style="display:block;height:8px;border-radius:4px;width:${p}%;background:${p>=80?'var(--green)':p>=60?'var(--accent)':'var(--red)'}"></span></span>`;
