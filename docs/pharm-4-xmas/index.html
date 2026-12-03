@@ -266,7 +266,7 @@ function renderDrill(){
     <div class="row" style="justify-content:space-between;margin:0"><span class="row" style="margin:0">${H.length?'<button class="tb" type="button" id="dbk">← Back</button>':''}<p class="note" style="margin:0">${esc(x.s)}${again?' · coming back around':''}</p></span>${dStarBtn(x.d)}</div>
     <p class="q" style="font-size:1.6rem;font-weight:700;margin:2px 0">${esc(x.d)}</p>
     <form id="dform" autocomplete="off"><label class="note" for="dans">What type of drug is it?</label>
-    <input id="dans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. ACE inhibitor" style="width:100%;font:inherit;font-size:1.05rem;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--fg);margin-top:6px" ${C.res?'disabled':''} value="${C.ans!==null?esc(C.ans):''}">
+    <input id="dans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. ACE inhibitor (press Return on an empty box for I don\'t know)" style="width:100%;font:inherit;font-size:1.05rem;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--fg);margin-top:6px" ${C.res?'disabled':''} value="${C.ans!==null?esc(C.ans):''}">
     <div class="row" style="margin-top:10px">${C.res?'':`<button class="b primary" type="submit">Submit</button><button class="b ghost" type="button" id="dskip">I don't know</button>`}<button class="b ghost" type="button" id="dquit" style="margin-left:auto">End and see my report</button></div></form>
     <div id="dfb"></div></div>`;
   $('#dquit').onclick=()=>dFinish();if($('#dbk'))$('#dbk').onclick=()=>dGoBack(1);
@@ -274,7 +274,7 @@ function renderDrill(){
   const inp=$('#dans');inp.focus({preventScroll:true});
   $('#dform').onsubmit=e=>{e.preventDefault();dsubmit(inp.value,true)};$('#dskip').onclick=()=>dsubmit('',false);
 }
-function dsubmit(v,fromForm){const r=ST.dr.run,C=r.cur,x=DRUGS[C.i];if(C.res)return;if(fromForm&&v.trim()==='')return;
+function dsubmit(v,fromForm){const r=ST.dr.run,C=r.cur,x=DRUGS[C.i];if(C.res)return;
   C.ans=v;C.res=v.trim()?dgrade(x,v):'no';dscore(C.res==='ok');save();renderDrill()}
 function dscore(ok,flip){const r=ST.dr.run,C=r.cur,x=DRUGS[C.i],t=ST.dr.stat[x.d]||(ST.dr.stat[x.d]={r:0,m:0,cl:false});
   if(flip){t.m=Math.max(0,t.m-1);t.r++;if(r.first[C.i]===0){r.first[C.i]=1;r.right++}const k=r.queue.lastIndexOf(C.i);if(k>r.pos)r.queue.splice(k,1);t.cl=true;
