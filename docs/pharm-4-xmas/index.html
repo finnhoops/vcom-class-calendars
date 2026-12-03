@@ -252,16 +252,17 @@ function renderDrill(){
       t.innerHTML=DSECS.map(s=>`<h3>${esc(s)}</h3><div class="tw"><table class="nums"><tr><th>Drug</th><th>Type</th><th>Used for</th><th></th></tr>${DRUGS.filter(x=>x.s===s).map(x=>`<tr><td><b>${esc(x.d)}</b></td><td>${esc(x.c)}</td><td>${esc(x.u)}</td><td>${dStarBtn(x.d,1)}</td></tr>`).join('')}</table></div>`).join('')};
     return}
   if(r.pos>=r.queue.length)return dFinish();
+  const H=r.hist||[];if(!(r.back>0&&r.back<=H.length))r.back=0;if(r.back)return dPast();
   const i=r.queue[r.pos],x=DRUGS[i];if(!r.cur||r.cur.i!==i||r.cur.pos!==r.pos){r.cur={i,pos:r.pos,ans:null,res:null};save()}
   const C=r.cur,uniq=new Set(r.queue).size,done=Object.keys(r.first).length,again=r.first[i]!==undefined;
   g.innerHTML=dhead+`<div class="qcard"><div class="qmeta"><span>${esc(r.label||'Shuffle')} · drug ${r.pos+1} of ${r.queue.length} · ${done}/${uniq} seen</span><span>${r.right} right first try</span></div>
-    <div class="row" style="justify-content:space-between;margin:0"><p class="note">${esc(x.s)}${again?' · coming back around':''}</p>${dStarBtn(x.d)}</div>
+    <div class="row" style="justify-content:space-between;margin:0"><span class="row" style="margin:0">${H.length?'<button class="tb" type="button" id="dbk">← Back</button>':''}<p class="note" style="margin:0">${esc(x.s)}${again?' · coming back around':''}</p></span>${dStarBtn(x.d)}</div>
     <p class="q" style="font-size:1.6rem;font-weight:700;margin:2px 0">${esc(x.d)}</p>
     <form id="dform" autocomplete="off"><label class="note" for="dans">What type of drug is it?</label>
     <input id="dans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. ACE inhibitor" style="width:100%;font:inherit;font-size:1.05rem;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--fg);margin-top:6px" ${C.res?'disabled':''} value="${C.ans!==null?esc(C.ans):''}">
     <div class="row" style="margin-top:10px">${C.res?'':`<button class="b primary" type="submit">Submit</button><button class="b ghost" type="button" id="dskip">I don't know</button>`}<button class="b ghost" type="button" id="dquit" style="margin-left:auto">End and see my report</button></div></form>
     <div id="dfb"></div></div>`;
-  $('#dquit').onclick=()=>dFinish();
+  $('#dquit').onclick=()=>dFinish();if($('#dbk'))$('#dbk').onclick=()=>dGoBack(1);
   if(C.res){dfb();return}
   const inp=$('#dans');inp.focus({preventScroll:true});
   $('#dform').onsubmit=e=>{e.preventDefault();dsubmit(inp.value,true)};$('#dskip').onclick=()=>dsubmit('',false);
@@ -286,7 +287,7 @@ function dfb(){const r=ST.dr.run,C=r.cur,x=DRUGS[C.i],f=$('#dfb'),ok=C.res==='ok
     <p style="margin:4px 0"><b>Used for:</b> ${esc(x.u)}</p>
     ${ok?'':`<p class="note">This one will come back in a few drugs.${C.auto?' It was also added to your ★ starred list.':''}</p>`}
     <div class="row" style="margin-top:12px"><button class="b primary" type="button" id="dnext">${r.pos+1>=r.queue.length?'Finish and see my report':'Next drug →'}</button>${!ok&&!C.self&&C.ans&&C.ans.trim()?'<button class="b ghost" type="button" id="dmine">I was right, count it</button>':''}${ok?'<button class="b ghost" type="button" id="dwrong">✗ Count it as wrong</button>':''}</div></div>`;
-  const n=$('#dnext');n.onclick=()=>{r.pos++;r.cur=null;save();renderDrill();$('#drill').scrollIntoView({behavior:'smooth',block:'start'})};n.focus({preventScroll:true});
+  const n=$('#dnext');n.onclick=()=>{(r.hist||(r.hist=[])).push({i:C.i,ans:C.ans,res:C.res,self:C.self||0});if(r.hist.length>60)r.hist.shift();r.back=0;r.pos++;r.cur=null;save();renderDrill();$('#drill').scrollIntoView({behavior:'smooth',block:'start'})};n.focus({preventScroll:true});
   if($('#dmine'))$('#dmine').onclick=()=>{C.res='ok';dscore(true,true);save();renderDrill()};
   if($('#dwrong'))$('#dwrong').onclick=()=>{dmarkWrong();save();renderDrill()}}
 function dmarkWrong(){const r=ST.dr.run,C=r.cur,x=DRUGS[C.i],t=ST.dr.stat[x.d]||(ST.dr.stat[x.d]={r:0,m:0,cl:false});
@@ -347,6 +348,18 @@ function dStarView(){const g=$('#drill'),S=dstarIdx();
   if($('#dgostar'))$('#dgostar').onclick=()=>{ST.dr.view=null;dstart(dstarIdx(),'Starred drugs')};
   if($('#dclr'))$('#dclr').onclick=e=>{const b=e.target;if(b.dataset.c){ST.dr.starred=[];save();dStarView()}else{b.dataset.c=1;b.textContent='Tap again to clear all stars'}};
 }
+
+/* --- look back at earlier drugs --- */
+function dGoBack(d){const r=ST.dr.run,H=r.hist||[];r.back=Math.max(0,Math.min(H.length,(r.back||0)+d));save();renderDrill();$('#drill').scrollIntoView({behavior:'smooth',block:'start'})}
+function dPast(){const r=ST.dr.run,H=r.hist,h=H[H.length-r.back],x=DRUGS[h.i],ok=h.res==='ok',g=$('#drill');
+  g.innerHTML=dhead+`<div class="qcard"><div class="qmeta"><span>Looking back · ${r.back===1?'last drug':r.back+' drugs ago'}</span><span>${r.right} right first try</span></div>
+    <div class="row" style="justify-content:space-between;margin:0"><span class="row" style="margin:0">${r.back<H.length?'<button class="tb" type="button" id="dbk">← Back</button>':''}<p class="note" style="margin:0">${esc(x.s)} · already answered, just for review</p></span>${dStarBtn(x.d)}</div>
+    <p class="q" style="font-size:1.6rem;font-weight:700;margin:2px 0">${esc(x.d)}</p>
+    <div class="fb" style="margin-top:6px">${ok?'<p class="verdict ok">✓ Correct</p>':h.res==='close'?'<p class="verdict no">Close, but not specific enough</p>':'<p class="verdict no">✗ Not quite</p>'}
+    ${h.ans&&h.ans.trim()?`<p class="note">You typed: <b>${esc(h.ans)}</b>${h.self?' (you marked it wrong)':''}</p>`:'<p class="note">You pressed "I don\'t know".</p>'}
+    <p style="margin:8px 0 4px"><b>Type:</b> ${esc(x.c)}</p><p style="margin:4px 0"><b>Used for:</b> ${esc(x.u)}</p>
+    <div class="row" style="margin-top:12px"><button class="b primary" type="button" id="dfwd">${r.back>1?'Forward →':'Back to my current drug →'}</button>${r.back>1?'<button class="b ghost" type="button" id="dcur">Jump to my current drug</button>':''}</div></div></div>`;
+  if($('#dbk'))$('#dbk').onclick=()=>dGoBack(1);$('#dfwd').onclick=()=>dGoBack(-1);if($('#dcur'))$('#dcur').onclick=()=>dGoBack(-r.back);$('#dfwd').focus({preventScroll:true})}
 
 /* ---------- home ---------- */
 function bankTabs(){return `<div class="banks" role="tablist">${Object.entries(BANKS).map(([k,v])=>`<button class="bank" type="button" role="tab" data-bank="${k}" aria-selected="${ST.bank===k}"><b>${v.name} (${bankCount(k)})</b><span>${v.sub}</span></button>`).join('')}</div>`}
