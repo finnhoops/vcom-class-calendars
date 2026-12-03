@@ -257,16 +257,17 @@ function renderDrill(){
   if(ST.dr.view==='report')return dReport(ST.dr.last,false);
   if(ST.dr.view==='alltime')return dReport(null,true);
   if(!r){const pool=dpool(),miss=dmissed().length,ns=dstarIdx().length;
-    g.innerHTML=dhead+`<p>You'll get the drugs from your list in a random order. Type what <b>type of drug</b> it is (for example <i>Ramipril → ACE inhibitor</i>) and press <b>Submit</b> or Enter. Then you'll see if you're right, the full class, and what it's <b>used for</b>. Anything you miss comes back a few drugs later, and the first time you ever miss a drug it gets <b>★ starred</b> so you can practice it on its own.</p>
+    g.innerHTML=dhead+`<p>You'll get the drugs from your list in a random order. Type what <b>type of drug</b> it is (for example <i>Ramipril → ACE inhibitor</i>) and press <b>Submit</b> or Enter. Then you'll see if you're right, the full class, and what it's <b>used for</b>. Anything you miss comes back a few drugs later, and every drug you miss gets <b>★ starred</b> so you can practice it on its own. Press <b>🔄 Reset stars</b> before a new pass to star only what you miss this time.</p>
      <p class="note" style="margin:10px 0 6px">Sections to include (tap to turn on or off):</p>
      <div class="row">${DSECS.map(s=>`<button class="chip" type="button" data-sec="${esc(s)}" aria-pressed="${ST.dr.secs.includes(s)}">${esc(s)} (${DRUGS.filter(x=>x.s===s).length})</button>`).join('')}</div>
      <div class="row" style="margin-top:14px"><button class="b primary" type="button" id="dgo" ${pool.length?'':'disabled'}>Start (${pool.length} drugs)</button>${ns?`<button class="b ghost" type="button" id="dstar">★ Practice starred (${ns})</button>`:''}${miss?`<button class="b ghost" type="button" id="dmiss">Practice the ones I missed (${miss})</button>`:''}</div>
      ${dchunkHtml()}
-     <div class="row" style="margin-top:10px;justify-content:space-between"><span class="note"><b id="dstarcount">${ST.dr.starred.length}</b> starred drugs</span><span class="row" style="margin:0"><button class="b ghost" type="button" id="dedit">★ See and edit my starred list</button>${Object.keys(ST.dr.stat).length?'<button class="b ghost" type="button" id="dall">📊 All-time report</button>':''}${ST.dr.last?'<button class="b ghost" type="button" id="dlast">Last run\'s report</button>':''}<button class="b ghost" type="button" id="dlist">See the whole list</button></span></div>
+     <div class="row" style="margin-top:10px;justify-content:space-between"><span class="row" style="margin:0"><span class="note"><b id="dstarcount">${ST.dr.starred.length}</b> starred drugs</span>${ST.dr.starred.length?'<button class="tb" type="button" id="dreset">🔄 Reset stars</button>':''}</span><span class="row" style="margin:0"><button class="b ghost" type="button" id="dedit">★ See and edit my starred list</button>${Object.keys(ST.dr.stat).length?'<button class="b ghost" type="button" id="dall">📊 All-time report</button>':''}${ST.dr.last?'<button class="b ghost" type="button" id="dlast">Last run\'s report</button>':''}<button class="b ghost" type="button" id="dlist">See the whole list</button></span></div>
      <div id="dtab"></div>`;
     g.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{const s=b.dataset.sec;ST.dr.secs=ST.dr.secs.includes(s)?ST.dr.secs.filter(x=>x!==s):[...ST.dr.secs,s];save();renderDrill()});
     $('#dgo').onclick=()=>dstart(pool,'Shuffle');if($('#dresh'))$('#dresh').onclick=()=>{ST.dr.cseed=1+Math.floor(Math.random()*1e9);ST.dr.qa={};ST.dr.chunks={};save();renderDrill()};g.querySelectorAll('[data-chunk]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.chunk.split('-').map(Number);dstart(dchunks(k)[i],dchunkLab(k,i))});if($('#dmiss'))$('#dmiss').onclick=()=>dstart(dmissed(),'Missed drugs');if($('#dstar'))$('#dstar').onclick=()=>dstart(dstarIdx(),'Starred drugs');
     $('#dedit').onclick=()=>{ST.dr.view='stars';save();renderDrill()};
+    if($('#dreset'))$('#dreset').onclick=e=>{const b=e.target;if(b.dataset.c){ST.dr.starred=[];save();renderDrill()}else{b.dataset.c=1;b.textContent='Tap again to clear all '+ST.dr.starred.length+' stars'}};
     if($('#dall'))$('#dall').onclick=()=>{ST.dr.view='alltime';save();renderDrill()};
     if($('#dlast'))$('#dlast').onclick=()=>{ST.dr.view='report';save();renderDrill()};
     $('#dlist').onclick=()=>{const t=$('#dtab');if(t.innerHTML){t.innerHTML='';return}
@@ -298,7 +299,7 @@ function dscore(ok,flip){const r=ST.dr.run,C=r.cur,x=DRUGS[C.i],t=ST.dr.stat[x.d
   if(first)r.first[C.i]=ok?1:0;
   if(ok){t.r++;if(first)r.right++;if(t.m)t.cl=true}
   else{t.m++;t.cl=false;(r.wrong[C.i]||(r.wrong[C.i]=[])).push(C.ans&&C.ans.trim()?C.ans.trim():'(I don\'t know)');
-    if(firstEver&&!dIsStar(x.d)){dToggleStar(x.d);C.auto=1}
+    if(!dIsStar(x.d)){dToggleStar(x.d);C.auto=1}
     const at=Math.min(r.pos+1+4+Math.floor(Math.random()*4),r.queue.length);r.queue.splice(at,0,C.i)}}
 function dfb(){const r=ST.dr.run,C=r.cur,x=DRUGS[C.i],f=$('#dfb'),ok=C.res==='ok';
   const v=ok?`<p class="verdict ok">✓ Correct!</p>`:C.res==='close'?`<p class="verdict no">Close, but be more specific</p>`:`<p class="verdict no">✗ Not quite</p>`;
@@ -357,7 +358,7 @@ function dReport(L,allTime){const g=$('#drill');let rows,score,title,wrongHtml,e
 /* --- starred list editor --- */
 function dStarView(){const g=$('#drill'),S=dstarIdx();
   g.innerHTML=dhead+`<p class="eyebrow" style="margin-top:6px">★ My starred drugs</p>
-    <p>Drugs you miss the first time are starred automatically. Tap <b>★ Starred</b> to take one off the list, or search below and tap <b>☆ Star</b> to add any drug.</p>
+    <p>Drugs you miss are starred automatically. Tap <b>★ Starred</b> to take one off the list, or search below and tap <b>☆ Star</b> to add any drug.</p>
     <p class="note"><b id="dstarcount">${ST.dr.starred.length}</b> starred</p>
     <div class="tw" style="margin-top:8px">${S.length?`<table class="nums"><tr><th>Drug</th><th>Type</th><th>Used for</th><th></th></tr>${S.map(i=>{const x=DRUGS[i];return `<tr><td><b>${esc(x.d)}</b></td><td>${esc(x.c)}</td><td>${esc(x.u)}</td><td>${dStarBtn(x.d,1)}</td></tr>`}).join('')}</table>`:'<p>Your starred list is empty.</p>'}</div>
     <h3>Add more drugs</h3><input id="dsq" type="search" placeholder="Search a drug, class or section" style="width:100%;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--fg)">
