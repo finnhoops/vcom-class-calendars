@@ -220,7 +220,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dstar]');i
 const dpool=()=>DRUGS.map((x,i)=>i).filter(i=>ST.dr.secs.includes(DRUGS[i].s));
 function dseeded(a,seed){a=a.slice();let x=seed>>>0||1;const rnd=()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296};for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 if(!ST.dr.cseed)ST.dr.cseed=1+Math.floor(Math.random()*1e9);
-const dchunks=k=>{const p=dseeded(dpool(),ST.dr.cseed),s=Math.ceil(p.length/k);return Array.from({length:k},(_,i)=>p.slice(i*s,(i+1)*s)).filter(c=>c.length)};
+/* each drug is assigned to a quarter ONCE (saved by name), so list edits or section toggles never move drugs between quarters */
+function dassign(){if(!ST.dr.qa||typeof ST.dr.qa!=='object'){ST.dr.qa={};ST.dr.chunks={}}const a=ST.dr.qa,names=DRUGS.map(x=>x.d);
+  Object.keys(a).forEach(n=>{if(!names.includes(n))delete a[n]});
+  const cnt=[0,0,0,0];Object.values(a).forEach(q=>cnt[q]++);
+  dseeded(names.filter(n=>a[n]===undefined),ST.dr.cseed).forEach(n=>{const q=cnt.indexOf(Math.min(...cnt));a[n]=q;cnt[q]++});return a}
+const dchunks=k=>{const a=dassign(),p=dseeded(dpool(),ST.dr.cseed);
+  return (k===4?[0,1,2,3].map(q=>p.filter(i=>a[DRUGS[i].d]===q)):[p.filter(i=>a[DRUGS[i].d]<2),p.filter(i=>a[DRUGS[i].d]>=2)]).filter(c=>c.length)};
 const dchunkLab=(k,i)=>(k===2?'Half':'Quarter')+' '+(i+1)+' of '+k;
 function dchunkHtml(){if(dpool().length<8)return '';const sc=ST.dr.chunks||{};
   return `<p class="note" style="margin:14px 0 6px"><b>Or study a smaller set.</b> The drugs are mixed randomly into sets from every section. Each set stays the same until you reshuffle, so you can work through them one by one:</p>`+
@@ -245,7 +251,7 @@ function renderDrill(){
      <div class="row" style="margin-top:10px;justify-content:space-between"><span class="note"><b id="dstarcount">${ST.dr.starred.length}</b> starred drugs</span><span class="row" style="margin:0"><button class="b ghost" type="button" id="dedit">★ See and edit my starred list</button>${Object.keys(ST.dr.stat).length?'<button class="b ghost" type="button" id="dall">📊 All-time report</button>':''}${ST.dr.last?'<button class="b ghost" type="button" id="dlast">Last run\'s report</button>':''}<button class="b ghost" type="button" id="dlist">See the whole list</button></span></div>
      <div id="dtab"></div>`;
     g.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{const s=b.dataset.sec;ST.dr.secs=ST.dr.secs.includes(s)?ST.dr.secs.filter(x=>x!==s):[...ST.dr.secs,s];save();renderDrill()});
-    $('#dgo').onclick=()=>dstart(pool,'Shuffle');if($('#dresh'))$('#dresh').onclick=()=>{ST.dr.cseed=1+Math.floor(Math.random()*1e9);ST.dr.chunks={};save();renderDrill()};g.querySelectorAll('[data-chunk]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.chunk.split('-').map(Number);dstart(dchunks(k)[i],dchunkLab(k,i))});if($('#dmiss'))$('#dmiss').onclick=()=>dstart(dmissed(),'Missed drugs');if($('#dstar'))$('#dstar').onclick=()=>dstart(dstarIdx(),'Starred drugs');
+    $('#dgo').onclick=()=>dstart(pool,'Shuffle');if($('#dresh'))$('#dresh').onclick=()=>{ST.dr.cseed=1+Math.floor(Math.random()*1e9);ST.dr.qa={};ST.dr.chunks={};save();renderDrill()};g.querySelectorAll('[data-chunk]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.chunk.split('-').map(Number);dstart(dchunks(k)[i],dchunkLab(k,i))});if($('#dmiss'))$('#dmiss').onclick=()=>dstart(dmissed(),'Missed drugs');if($('#dstar'))$('#dstar').onclick=()=>dstart(dstarIdx(),'Starred drugs');
     $('#dedit').onclick=()=>{ST.dr.view='stars';save();renderDrill()};
     if($('#dall'))$('#dall').onclick=()=>{ST.dr.view='alltime';save();renderDrill()};
     if($('#dlast'))$('#dlast').onclick=()=>{ST.dr.view='report';save();renderDrill()};
