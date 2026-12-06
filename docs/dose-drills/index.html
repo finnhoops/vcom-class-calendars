@@ -41,7 +41,7 @@ h2{font-family:var(--f-display);font-weight:700;font-size:1.5rem;margin:0;line-h
 .sub{color:var(--muted);font-size:.9rem;margin:4px 0 0}
 .score{display:flex;gap:14px;font-family:var(--f-mono);font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .score b{color:var(--fg);font-weight:500}
-.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px;align-self:flex-start}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px;align-self:flex-start}
 .tab{font:inherit;font-weight:700;border:0;background:transparent;color:var(--muted);padding:8px 16px;border-radius:7px;cursor:pointer}
 .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-fg)}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
@@ -123,6 +123,8 @@ td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .m.hr{color:var(--mon-hr)} .m.bp{color:var(--mon-bp)} .m.sp{color:var(--mon-sp)} .m.co{color:var(--mon-co)}
 .dl{font-size:.95rem;margin-left:6px;color:var(--mon-alert)}
 .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.mc{display:flex;flex-direction:column;gap:8px}.mc .b{text-align:left;font-weight:400}
+.notes{margin-top:10px;font-size:.93rem}.notes h4{margin:16px 0 4px;font-size:1rem}.notes ul,.notes ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px}.notes ul ul{margin-top:4px}.notes p{margin:8px 0}
 @media (prefers-reduced-motion:no-preference){.fb,.card.active{animation:rise .2s ease-out}@keyframes rise{from{transform:translateY(4px)}to{transform:none}}}
 </style>
 
@@ -131,13 +133,14 @@ td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
     <div class="hrow">
       <div>
         <h1>Anesthesia Dose Drills</h1>
-        <p class="sub">Doses and concentrations from the MHSA Adult Drug Card. Adult patients, 40 and up.</p>
+        <p class="sub">Doses and concentrations from the MHSA Adult Drug Card (11.19.26). Adult patients, 40 and up.</p>
       </div>
       <div class="score" aria-live="polite" id="score"></div>
     </div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="t-recall" aria-controls="recall">Recall</button>
-      <button class="tab" role="tab" id="t-case" aria-controls="case">Case practice</button>
+      <button class="tab" role="tab" id="t-case" aria-controls="case">Induction &amp; maintenance</button>
+      <button class="tab" role="tab" id="t-emerg" aria-controls="emerg">Emergence</button>
     </div>
   </header>
 
@@ -167,7 +170,130 @@ td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
       <div class="setrow"><span>Events per case</span><div class="chips" id="evcount"></div></div>
       <button class="b ghost" type="button" id="c-new">New case</button>
     </div>
+    <details class="panel ref"><summary>RSI (your notes)</summary><div class="notes">
+<p><b>When:</b> any risk of aspiration: a full stomach (unknown NPO status, bowel obstruction), pregnancy, or too much acid in the stomach.</p>
+<p><b>Why:</b> once the induction agent goes in, the patient can't protect their airway and food can come up. RSI shortens that window.</p>
+<ol><li><b>Preoxygenate.</b> No bag-mask breaths: bagging pushes air past the lower esophageal sphincter into the stomach, and food can come back up.</li>
+<li><b>Induction agent:</b> propofol (or etomidate or ketamine).</li>
+<li><b>Paralytic right away:</b> rocuronium <b>1.2 mg/kg</b> (works in 45–60 seconds; 0.6 mg/kg takes 60–90) or succinylcholine (quick on and quick off, 30–60 seconds). The drug card says sux 1–1.5 mg/kg, and the site uses that.</li>
+<li><b>Intubate.</b></li></ol>
+<p>Immediate reversal of rocuronium or vecuronium after an RSI dose: sugammadex <b>16 mg/kg</b> IV.</p></div></details>
     <div id="c-feed" style="display:flex;flex-direction:column;gap:16px"></div>
+  </main>
+
+  <!-- ================= EMERGENCE ================= -->
+  <main id="emerg" role="tabpanel" aria-labelledby="t-emerg" hidden>
+    <div class="panel toolbar">
+      <p class="hint" style="font-size:.9rem">Wake the patient up and pull the tube, one step at a time.</p>
+      <button class="b ghost" type="button" id="e-new">New case</button>
+    </div>
+    <details class="panel ref"><summary>Emergence, in order (your notes)</summary>
+<div class="notes">
+<h4>Before you start: anticipate</h4>
+<ul>
+<li><b>Listen for the closure cue:</b> the surgeon asks for sutures. Who is closing matters, because a resident usually takes longer.</li>
+<li>If it was a <b>difficult airway</b>, be ready for a hard extubation. You may want to wait longer before pulling the tube, and you may need to bag-mask ventilate.</li>
+<li>Check <b>temperature, hemodynamics and oxygenation</b>.</li>
+<li>Check the <b>TOF</b> throughout the case and plan when to give reversal. Neostigmine peaks in 10–15 minutes and sugammadex works in 1–2 minutes.</li>
+</ul>
+<p class="hint">Emergence is Guedel's induction stages backwards, and it usually takes longer. Before you extubate you need three things: drive to breathe, strength to breathe, and consciousness.</p>
+
+<h4>1. Re-preoxygenate</h4>
+<ul><li>Turn FiO₂ to 100%. Have suction, airway equipment, monitors and positioning ready.</li></ul>
+
+<h4>2. Think about pain</h4>
+<ul>
+<li>The patient shouldn't wake up in pain.</li>
+<li>Opioids shift the CO₂ response curve to the right, which slows breathing, so titrate them.</li>
+<li>Once the patient is breathing on their own, their breathing pattern is your best pain indicator. Fast, shallow breaths with a high HR and BP mean pain.</li>
+</ul>
+
+<h4>3. Give drive to breathe</h4>
+<ul>
+<li>Let EtCO₂ rise to <b>35–45 mmHg</b>. Lower the RR or the minute ventilation, and stop overventilating.</li>
+<li>During apnea, CO₂ rises <b>6–12 mmHg in the first minute</b>, then <b>3–4 mmHg each minute</b> after that.</li>
+<li>A <b>curare cleft</b> means the patient is trying to breathe. Don't fight them:
+  <ul><li>switch to the bag with the <b>APL valve fully open</b>,</li><li>or switch to <b>PSV</b>.</li></ul>
+  Make sure the breaths are patient-triggered.</li>
+<li>Normal values: <b>RR 10–20</b>, <b>TV ≥ 5 mL/kg</b>, <b>MV 5–8 L/min</b>. Don't extubate based on EtCO₂ alone.</li>
+</ul>
+
+<h4>4. Give strength to breathe (reversal)</h4>
+<ul>
+<li>Use quantitative TOF at the <b>adductor pollicis</b> (ulnar nerve). Eye muscles recover early and overestimate readiness.</li>
+<li>The goal is a <b>TOF ratio ≥ 0.9</b>.
+  <ul>
+  <li>4 of 4 twitches can still mean up to 75% of receptors are blocked.</li>
+  <li>Sustained tetany for 5 seconds still allows up to about 30% block. After tetany, wait 5 minutes before testing again.</li>
+  <li>Head lift, hand grip and tetany only add to quantitative TOF. They don't replace it.</li>
+  </ul></li>
+<li>Reverse, recheck, and repeat until you're confident.</li>
+<li><b>Neostigmine</b> 0.04–0.08 mg/kg (0.5 or 1 mg/mL), <b>max 5 mg</b>.
+  <ul>
+  <li>Only for a minimal block: <b>TOF count 4, ratio 0.4–0.9</b>. It peaks in 10–15 minutes.</li>
+  <li>Always give it with an anticholinergic.
+    <ul>
+    <li><b>Glycopyrrolate</b>: 0.2 mg per 1 mg neostigmine. It's the first choice, because it blocks neostigmine's SLUDGE effects.</li>
+    <li><b>Atropine</b>: 0.4 mg per 1 mg neostigmine.</li>
+    </ul></li>
+  <li><b>In pregnancy, use atropine.</b> Neostigmine crosses the placenta and glyco doesn't, so only atropine protects the baby from bradycardia.</li>
+  </ul></li>
+<li><b>Sugammadex</b> 2, 4 or 16 mg/kg (100 mg/mL). It works in 1–2 minutes.
+  <ul>
+  <li>It reverses <b>rocuronium and vecuronium only</b>, not cisatracurium or atracurium. Avoid it in renal impairment.</li>
+  <li>RSI reversal dose: <b>16 mg/kg</b>.</li>
+  <li>Birth control isn't reliable for a week after it.</li>
+  <li>It can cause severe bradycardia that isn't muscarinic, so treat it with <b>epi</b>: put 1 mL of epi (1 mg/mL) into 100 mL saline and give 3 mL (30 mcg).</li>
+  </ul></li>
+</ul>
+
+<h4>5. Turn the gas off and the fresh gas flow up</h4>
+<ul>
+<li>Do this only after strength is back, because you don't want them awake without the strength to breathe. Keep giving oxygen and supporting breaths while the agent washes out. Sevo takes about <b>10–20 minutes</b>.</li>
+<li>Washout speed depends on the agent, how long the case was, age, temperature, cardiac output and the circuit.</li>
+<li>Blood:gas coefficient:
+  <ul>
+  <li><b>Des 0.42</b>: fastest wake-up (not used in kids).</li>
+  <li><b>Sevo 0.65</b>: fast.</li>
+  <li><b>Iso 1.4</b>: slowest. It stays in the blood and fat longer.</li>
+  </ul></li>
+<li>Awake means eye opening, a hand squeeze, or following a simple command. Moving, coughing or opening the eyes doesn't prove neuromuscular recovery.</li>
+</ul>
+
+<h4>6. Zofran</h4>
+<ul>
+<li><b>Ondansetron 4 mg IV at the end of surgery</b>. It's a 5-HT3 antagonist and can prolong the QTc. Onset 30 seconds, peak 30–60 minutes, lasts 4 hours.</li>
+<li>Given at induction, not at the end:
+  <ul>
+  <li>Dexamethasone 4–8 mg IV. Its antiemetic effect is delayed (onset 1–2 hours, lasts 24+ hours), and it can raise glucose.</li>
+  <li>Aprepitant 40–80 mg PO. It has CYP3A4 interactions, and patients need counseling about hormonal birth control.</li>
+  </ul></li>
+</ul>
+
+<h4>7. Extubate when ready</h4>
+<ul>
+<li>Check everything before pulling the tube:
+  <ul>
+  <li>RR 10–20</li>
+  <li>TV ≥ 5 mL/kg</li>
+  <li>Good SpO₂ on the current FiO₂</li>
+  <li>An EtCO₂ trend that shows effective breathing</li>
+  <li>TOF ratio ≥ 0.9</li>
+  <li>Following commands</li>
+  </ul></li>
+<li>The patient must be <b>past Guedel stage 2</b>. Never suction or extubate in stage 2 (excitement).</li>
+<li><b>Suction, then extubate</b>, and support oxygenation.</li>
+</ul>
+
+<h4>If laryngospasm happens</h4>
+<ul>
+<li>The cords close while the patient tries to breathe in, which can cause pulmonary edema.</li>
+<li>For early spasm, give <b>propofol 30–50 mg IV</b> while you support ventilation. If it's severe or persistent, titrate up (often 1–2 mg/kg).</li>
+<li>If it persists, hypoxemia worsens or the cords close completely, give <b>succinylcholine 20–40 mg IV</b>. A severe case may need about 1 mg/kg and reintubation. Don't be scared to give it: waiting is the bigger problem.</li>
+</ul>
+</div>
+    </details>
+    <div id="e-feed" style="display:flex;flex-direction:column;gap:16px"></div>
   </main>
 </div>
 
@@ -185,33 +311,32 @@ const D=[
  {id:'diazepam',n:'Diazepam',tr:'Valium',cls:'Benzodiazepine',cat:'Sedatives',col:C.benzo,stocks:[5000,10000],card:'5 or 10mg/mL',du:'mg',dose:{t:'fix',min:5,max:10},tg:[5,10],al:['diazepam','valium'],cx:['Pre-op anxiolysis ordered as diazepam.','Seizure activity in PACU.']},
  {id:'flumazenil',n:'Flumazenil',tr:'Romazicon',cls:'Benzodiazepine antagonist',cat:'Sedatives',col:C.benzo,st:1,stocks:[100],card:'0.1mg/mL',du:'mg',dose:{t:'fix',min:0.2,max:1},tg:[0.2,0.3,0.5,1],al:['flumazenil','romazicon'],cx:['Over-sedated after midazolam in endoscopy, RR 6.','Reversing benzodiazepine sedation in PACU.']},
  {id:'dexmed',n:'Dexmedetomidine',tr:'Precedex',cls:'Alpha-2 agonist',cat:'Sedatives',col:C.oth,stocks:[100],card:'100mcg/mL',du:'mcg',dose:{t:'inf',per:'kg/hr',min:0.2,max:0.7},tg:[0.2,0.3,0.4,0.5,0.6,0.7],dil:{100:[2,48]},al:['dexmedetomidine','precedex','dexmed'],cx:['Sedation infusion for an awake fiberoptic intubation.','Sedation infusion for a carotid endarterectomy under regional.','Sedation infusion in the ICU after cardiac surgery.']},
- {id:'morphine',n:'Morphine',tr:'Duramorph',cls:'Opioid',cat:'Narcotics',col:C.opi,stocks:[1000,10000],card:'1 or 10mg/mL',du:'mg',dose:{t:'kg',min:0.05,max:0.2},tg:[0.05,0.1],dil:{10000:[1,9]},al:['morphine','duramorph'],cx:['Long-acting analgesia before emergence from an open colectomy.','Analgesia before emergence from a hip replacement.']},
- {id:'hydromorphone',n:'Hydromorphone',tr:'Dilaudid',cls:'Opioid',cat:'Narcotics',col:C.opi,stocks:[1000,2000],card:'1-2mg/mL',du:'mg',dose:{t:'fix',min:0.2,max:1},tg:[0.2,0.4,0.5,1],dil:{1000:[2,8],2000:[1,9]},al:['hydromorphone','dilaudid'],cx:['PACU pain after spine surgery, pain 8/10.','Analgesia at the end of an exploratory laparotomy.']},
+ {id:'morphine',n:'Morphine',tr:'Duramorph',cls:'Opioid',cat:'Narcotics',col:C.opi,stocks:[1000,10000],card:'1 or 10mg/mL',du:'mg',dose:{t:'fix',min:2,max:10},tg:[2,4,5,10],dil:{10000:[1,9]},al:['morphine','duramorph'],cx:['Long-acting analgesia before emergence from an open colectomy.','Analgesia before emergence from a hip replacement.']},
+ {id:'hydromorphone',n:'Hydromorphone',tr:'Dilaudid',cls:'Opioid',cat:'Narcotics',col:C.opi,stocks:[1000,2000],card:'1 or 2mg/mL',du:'mg',dose:{t:'fix',min:0.2,max:1},tg:[0.2,0.4,0.5,1],dil:{1000:[2,8],2000:[1,9]},al:['hydromorphone','dilaudid'],cx:['PACU pain after spine surgery, pain 8/10.','Analgesia at the end of an exploratory laparotomy.']},
  {id:'fentanyl',n:'Fentanyl',tr:'Sublimaze',cls:'Opioid',cat:'Narcotics',col:C.opi,stocks:[50],card:'50mcg/mL',du:'mcg',dose:{t:'kg',min:0.5,max:2},tg:[0.5,1,1.5,2],al:['fentanyl','sublimaze','fent'],cx:['Before induction, to blunt the response to laryngoscopy.','Extra analgesia at skin incision.']},
  {id:'remi',n:'Remifentanil',tr:'Ultiva',cls:'Opioid',cat:'Narcotics',col:C.opi,stocks:[2000],card:'2mg/mL',du:'mcg',dose:{t:'inf',per:'kg/min',min:0.05,max:0.3},tg:[0.05,0.1,0.15,0.2,0.25,0.3],dil:{2000:[1,39]},al:['remifentanil','ultiva','remi'],cx:['TIVA maintenance for a spine case with neuromonitoring.','Remifentanil infusion for a craniotomy.']},
  {id:'naloxone',n:'Naloxone',tr:'Narcan',cls:'Opioid antagonist',cat:'Narcotics',col:C.opi,st:1,stocks:[400],card:'0.4mg/mL',du:'mg',dose:{t:'fix',min:0.04,max:0.08},tg:[0.04,0.08],dil:{400:[1,9]},al:['naloxone','narcan'],cx:['Opioid respiratory depression in PACU, RR 5 and hard to wake.','Titrating opioid reversal without losing all analgesia.']},
  {id:'ondansetron',n:'Ondansetron',tr:'Zofran',cls:'5-HT3 antagonist',cat:'Antiemetics',col:C.ae,stocks:[2000],card:'2mg/mL',du:'mg',dose:{t:'fix',min:4,max:8},tg:[4,8],al:['ondansetron','zofran'],cx:['PONV prophylaxis near the end of the case.','Patient vomiting in PACU.']},
  {id:'dexamethasone',n:'Dexamethasone',tr:'Decadron',cls:'Corticosteroid',cat:'Antiemetics',col:C.oth,stocks:[4000,10000],card:'4 or 10mg/mL',du:'mg',dose:{t:'fix',min:4,max:12},tg:[4,8,10],al:['dexamethasone','decadron'],cx:['PONV prophylaxis after induction.','Airway edema prophylaxis before a long prone case.']},
- {id:'metoclopramide',n:'Metoclopramide',tr:'Reglan',cls:'Cholinomimetic',cat:'Antiemetics',col:C.ae,stocks:[10000],card:'10mg/mL',du:'mg',dose:{t:'kg',min:0.25,max:0.25},tg:[0.25],al:['metoclopramide','reglan'],cx:['Aspiration prophylaxis for a diabetic with gastroparesis.','PONV rescue in PACU.']},
+ {id:'metoclopramide',n:'Metoclopramide',tr:'Reglan',cls:'Cholinomimetic',cat:'Antiemetics',col:C.ae,stocks:[5000],card:'5mg/mL',du:'mg',dose:{t:'fix',min:10,max:20},tg:[10,20],al:['metoclopramide','reglan'],cx:['Aspiration prophylaxis for a diabetic with gastroparesis.','PONV rescue in PACU.']},
  {id:'sux',n:'Succinylcholine',tr:'Anectine',cls:'Depolarizing MR',cat:'Muscle relaxants',col:C.nmb,stocks:[20000],card:'20mg/mL',du:'mg',dose:{t:'kg',min:1,max:1.5},tg:[1,1.5],al:['succinylcholine','anectine','sux','succ'],cx:['Rapid sequence induction for a full stomach.','RSI for an emergency appendectomy.']},
  {id:'roc',n:'Rocuronium',tr:'Zemuron',cls:'Non-depolarizing MR',cat:'Muscle relaxants',col:C.nmb,stocks:[10000],card:'10mg/mL',du:'mg',dose:{t:'kg',min:0.6,max:1.2},tg:[0.6,1,1.2],al:['rocuronium','zemuron','roc'],cx:['Intubating dose for an elective case.','Modified RSI where succinylcholine is contraindicated.']},
  {id:'vec',n:'Vecuronium',tr:'Norcuron',cls:'Non-depolarizing MR',cat:'Muscle relaxants',col:C.nmb,stocks:[1000],card:'1mg/mL',du:'mg',dose:{t:'kg',min:0.08,max:0.12},tg:[0.08,0.1,0.12],al:['vecuronium','norcuron','vec'],cx:['Intubating dose for an elective case.','Paralysis for a long abdominal case.']},
  {id:'cis',n:'Cisatracurium',tr:'Nimbex',cls:'Non-depolarizing MR',cat:'Muscle relaxants',col:C.nmb,stocks:[2000],card:'2mg/mL',du:'mg',dose:{t:'kg',min:0.1,max:0.15},tg:[0.1,0.15],al:['cisatracurium','nimbex','cis'],cx:['Intubating dose for a patient in renal failure.','Paralysis for a patient with liver failure.']},
- {id:'neo',n:'Neostigmine',tr:'Prostigmin',cls:'Cholinesterase inhibitor',cat:'Reversal',col:C.nmb,st:1,stocks:[500,1000],card:'0.5-1mg/mL',du:'mg',dose:{t:'kg',min:0.04,max:0.08},tg:[0.04,0.05,0.07],al:['neostigmine','prostigmin'],cx:['Reversal at the end of the case, TOF 4/4 with fade.','Reversing residual rocuronium.'],tip:'Many places cap neostigmine at 5 mg total, regardless of weight.'},
+ {id:'neo',n:'Neostigmine',tr:'Prostigmin',cls:'Cholinesterase inhibitor',cat:'Reversal',col:C.nmb,st:1,stocks:[500,1000],card:'0.5 or 1mg/mL',du:'mg',cap:5,dose:{t:'kg',min:0.04,max:0.08},tg:[0.04,0.05,0.07],al:['neostigmine','prostigmin'],cx:['Reversal at the end of the case, TOF 4/4 with fade.','Reversing residual rocuronium.'],tip:'Neostigmine maxes out at 5 mg total, whatever the weight. Give it with glyco (0.2 mg per 1 mg of neostigmine).'},
  {id:'suga',n:'Sugammadex',tr:'Bridion',cls:'Direct MR inhibitor',cat:'Reversal',col:C.nmb,st:1,stocks:[100000],card:'100mg/mL',du:'mg',dose:{t:'kg',min:2,max:16,disc:[2,4,16]},tg:[2,4,16],al:['sugammadex','bridion','suga'],cxBy:{2:'Reversing rocuronium; TOF shows 2 twitches.',4:'Deep rocuronium block: TOF 0, post-tetanic count 1-2.',16:'Can\'t intubate, can\'t ventilate after rocuronium 1.2 mg/kg. Immediate reversal.'}},
- {id:'glyco',n:'Glycopyrrolate',tr:'Robinul',cls:'Cholinergic antagonist',cat:'Anticholinergics',col:C.anti,stocks:[200],card:'0.2mg/mL',du:'mg',dose:{t:'kg',min:0.01,max:0.02},tg:[0.01,0.015,0.02],al:['glycopyrrolate','robinul','glyco','glycopyrolate'],cx:['Given with neostigmine for reversal.','Bradycardia with secretions, HR 45.']},
- {id:'atropine',n:'Atropine',tr:'Atropine',cls:'Cholinergic antagonist',cat:'Anticholinergics',col:C.anti,stocks:[100,400],card:'0.1-0.4mg/mL',du:'mg',dose:{t:'kg',min:0.01,max:0.03},tg:[0.01,0.02],al:['atropine'],cx:['Symptomatic bradycardia, HR 38 and BP falling.','Bradycardia during insufflation.']},
- {id:'phenyl',n:'Phenylephrine',tr:'Neosynephrine',cls:'Alpha-1 agonist',cat:'Adrenergic',col:C.vaso,stocks:[10000],card:'10mg/mL',du:'mcg',dose:{t:'fix',min:50,max:200},tg:[50,80,100,120,160,200],dil:{10000:[1,99]},al:['phenylephrine','neosynephrine','neo-synephrine','phenyl','neo synephrine'],cx:['Post-induction hypotension, BP 78/40, HR 92.','Hypotension after positioning, HR 88.']},
- {id:'ephedrine',n:'Ephedrine',tr:'Ephedra',cls:'Adrenergic agonist',cat:'Adrenergic',col:C.vaso,stocks:[50000],card:'50mg/mL',du:'mg',dose:{t:'fix',min:5,max:25},tg:[5,10,15,20,25],dil:{50000:[1,9]},al:['ephedrine','ephedra','ephedrin'],cx:['Post-induction hypotension, BP 80/45, HR 52.','Hypotension with a slow heart rate after induction.']},
+ {id:'glyco',n:'Glycopyrrolate',tr:'Robinul',cls:'Cholinergic antagonist',cat:'Anticholinergics',col:C.anti,stocks:[200],card:'0.2mg/mL',du:'mg',dose:{t:'fix',min:0.2,max:0.4},tg:[0.2,0.3,0.4],al:['glycopyrrolate','robinul','glyco','glycopyrolate'],cx:['Given with neostigmine for reversal.','Bradycardia with secretions, HR 45.']},
+ {id:'atropine',n:'Atropine',tr:'Atropine',cls:'Cholinergic antagonist',cat:'Anticholinergics',col:C.anti,stocks:[100,400],card:'0.1 or 0.4mg/mL',du:'mg',dose:{t:'fix',min:0.2,max:0.4},tg:[0.2,0.4],al:['atropine'],cx:['Symptomatic bradycardia, HR 38 and BP falling.','Bradycardia during insufflation.']},
+ {id:'phenyl',n:'Phenylephrine',tr:'Neosynephrine',cls:'Alpha-1 agonist',cat:'Adrenergic',col:C.vaso,stocks:[10000],card:'10mg/mL',du:'mcg',dose:{t:'fix',min:100,max:200},tg:[100,120,160,200],dil:{10000:[1,99]},al:['phenylephrine','neosynephrine','neo-synephrine','phenyl','neo synephrine'],cx:['Post-induction hypotension, BP 78/40, HR 92.','Hypotension after positioning, HR 88.']},
+ {id:'ephedrine',n:'Ephedrine',tr:'Ephedra',cls:'Adrenergic agonist',cat:'Adrenergic',col:C.vaso,stocks:[50000],card:'50mg/mL',du:'mg',dose:{t:'fix',min:5,max:10},tg:[5,10],dil:{50000:[1,9]},al:['ephedrine','ephedra','ephedrin'],cx:['Post-induction hypotension, BP 80/45, HR 52.','Hypotension with a slow heart rate after induction.']},
  {id:'epi',n:'Epinephrine',tr:'Adrenaline',cls:'Adrenergic agonist',cat:'Adrenergic',col:C.vaso,stocks:[1000],card:'1mg/mL',du:'mcg',dose:{t:'inf',per:'min',min:2,max:20},tg:[2,4,5,8,10,15,20],dil:{1000:[1,249]},al:['epinephrine','adrenaline','epi'],cx:['Refractory septic shock. Start an infusion.','Low cardiac output coming off bypass.']},
  {id:'norepi',n:'Norepinephrine',tr:'Levophed',cls:'Adrenergic agonist',cat:'Adrenergic',col:C.vaso,stocks:[1000],card:'1mg/mL',du:'mcg',dose:{t:'inf',per:'min',min:2,max:20},tg:[2,4,5,8,10,12,15,20],dil:{1000:[4,246]},al:['norepinephrine','levophed','norepi','levo'],cx:['Septic shock, MAP 55 despite fluids.','Vasoplegia after induction in a patient on an ACE inhibitor.']},
- {id:'vaso',n:'Vasopressin',tr:'Vasostrict',cls:'ADH agonist',cat:'Adrenergic',col:C.vaso,stocks:[20],card:'20units/mL',du:'units',dose:{t:'fix',min:1,max:2},tg:[1,2],dil:{20:[1,19]},al:['vasopressin','vasostrict','vaso'],cx:['Refractory hypotension in a patient on an ACE inhibitor; phenylephrine isn\'t working.','Vasoplegia not responding to norepinephrine.']},
- {id:'labetalol',n:'Labetalol',tr:'Trandate',cls:'Adrenergic antagonist',cat:'Adrenergic',col:C.vaso,st:1,stocks:[5000],card:'5mg/mL',du:'mg',dose:{t:'fix',min:5,max:20},tg:[5,10,15,20],al:['labetalol','trandate','labetolol'],cx:['Hypertension on emergence, BP 190/105, HR 98.','BP 185/100 in PACU with adequate pain control.']},
+ {id:'vaso',n:'Vasopressin',tr:'Vasostrict',cls:'ADH agonist',cat:'Adrenergic',col:C.vaso,stocks:[20],card:'20 units/mL',du:'units',dose:{t:'fix',min:1,max:2},tg:[1,2],dil:{20:[1,19]},al:['vasopressin','vasostrict','vaso'],cx:['Refractory hypotension in a patient on an ACE inhibitor; phenylephrine isn\'t working.','Vasoplegia not responding to norepinephrine.']},
+ {id:'labetalol',n:'Labetalol',tr:'Trandate',cls:'Adrenergic antagonist',cat:'Adrenergic',col:C.vaso,st:1,stocks:[5000],card:'5mg/mL',du:'mg',dose:{t:'fix',min:5,max:10},tg:[5,10],al:['labetalol','trandate','labetolol'],cx:['Hypertension on emergence, BP 190/105, HR 98.','BP 185/100 in PACU with adequate pain control.']},
  {id:'esmolol',n:'Esmolol',tr:'Brevibloc',cls:'Beta antagonist',cat:'Adrenergic',col:C.vaso,st:1,stocks:[10000],card:'10mg/mL',du:'mg',dose:{t:'kg',min:0.2,max:0.5},tg:[0.2,0.3,0.5],al:['esmolol','brevibloc'],cx:['HR 135 during laryngoscopy.','Blunting the intubation response in a patient with CAD.']},
  {id:'metoprolol',n:'Metoprolol',tr:'Lopressor',cls:'Beta antagonist',cat:'Adrenergic',col:C.vaso,st:1,stocks:[1000],card:'1mg/mL',du:'mg',dose:{t:'fix',min:1,max:5},tg:[1,2,2.5,5],al:['metoprolol','lopressor','metoprolol tartrate','metoprocol'],cx:['Sinus tachycardia of 125 in PACU with pain controlled.','New AFib with RVR during the case.']},
- {id:'lido',n:'Lidocaine',tr:'Xylocaine',cls:'Amide',cat:'Local anesthetics',col:C.la,stocks:[20000],card:'20mg/mL (2%)',du:'mg',dose:{t:'kg',min:1.5,max:1.5},tg:[1.5],al:['lidocaine','xylocaine','lido'],cx:['Before propofol, to blunt the injection sting and the airway response.','Blunting cough on emergence.']},
- // Not on the drug card: from the Basic Maintenance notes (2.5-5 mg IV slowly). 20 mg/mL is the usual vial.
- {id:'hydral',n:'Hydralazine',tr:'Apresoline',cls:'Direct vasodilator',cat:'Not on card',notCard:1,col:C.vaso,st:1,stocks:[20000],card:'20mg/mL',du:'mg',dose:{t:'fix',min:2.5,max:5},tg:[2.5,5],al:['hydralazine','apresoline','hydralizine'],cx:[]},
+ {id:'lido',n:'Lidocaine',tr:'Xylocaine',cls:'Amide',cat:'Local anesthetics',col:C.la,stocks:[20000],card:'20mg/mL (2%)',du:'mg',dose:{t:'kg',min:1,max:1.5},tg:[1,1.5],al:['lidocaine','xylocaine','lido'],cx:['Before propofol, to blunt the injection sting and the airway response.','Blunting cough on emergence.']},
+ {id:'hydral',n:'Hydralazine',tr:'Apresoline',cls:'Arterial vasodilator',cat:'Adrenergic',col:C.vaso,st:1,stocks:[20000],card:'20mg/mL',du:'mg',dose:{t:'fix',min:5,max:10},tg:[5,10],al:['hydralazine','apresoline','hydralizine'],cx:['Hypertension with a slow heart rate, BP 188/104, HR 48.','BP 190/100 and HR 50 near the end of the case.']},
 ];
 const byId=Object.fromEntries(D.map(d=>[d.id,d]));
 const CARD=D.filter(d=>!d.notCard);
@@ -266,7 +391,8 @@ function makeQ(d,o){
   const wKg=o.showLb?o.lb/LB:o.kg;
   const f=isUnits(d)?1:(d.du==='mg'?1000:1);
   const per=x=>d.dose.t==='kg'?x*wKg*f:d.dose.t==='fix'?x*f:d.dose.per==='kg/hr'?x*wKg/60:d.dose.per==='kg/min'?x*wKg:x;
-  return {d,stock:o.stock,kg:o.kg,lb:o.lb,showLb:!!o.showLb,wKg,mode:o.mode,tgt:o.tgt,exp:o.mode==='target'?per(o.tgt):null,lo:per(d.dose.min),hi:per(d.dose.max)};
+  const cap=d.cap?d.cap*1000:Infinity;
+  return {d,stock:o.stock,kg:o.kg,lb:o.lb,showLb:!!o.showLb,wKg,mode:o.mode,tgt:o.tgt,exp:o.mode==='target'?Math.min(per(o.tgt),cap):null,lo:Math.min(per(d.dose.min),cap),hi:Math.min(per(d.dose.max),cap)};
 }
 function fmtDose(q,base){
   if(isInf(q.d))return sig(base)+' mcg/min'+(q.d.dose.per==='kg/hr'?` (${sig(base*60)} mcg/hr)`:'');
@@ -324,8 +450,10 @@ function gradeDose(q,v,sup){
     if(near(uDose,q.exp,0.05))out.push(['ok',`Dose ${fmtDose(q,uDose)} is right.`]);
     else no(`Dose ${fmtDose(q,uDose)} is off. Expected about ${fmtDose(q,q.exp)}${unitHint(uDose,q.exp)}.`);
   }else{
-    const wantPk=perKg&&v.pk!=null?v.pk*q.wKg*(d.du==='mg'?1000:1):null;
-    if(wantPk!=null&&!near(uDose,wantPk,0.05))no(`${v.pk} ${d.du}/kg × ${sig(q.wKg)} kg = ${fmtDose(q,wantPk)}, not ${fmtDose(q,uDose)}${unitHint(uDose,wantPk)}.`);
+    const wantPk0=perKg&&v.pk!=null?v.pk*q.wKg*(d.du==='mg'?1000:1):null,wantPk=wantPk0!=null&&d.cap?Math.min(wantPk0,d.cap*1000):wantPk0;
+    if(wantPk0!=null&&d.cap&&wantPk0>d.cap*1000*1.02&&!near(uDose,d.cap*1000,0.03))no(`${v.pk} ${d.du}/kg × ${sig(q.wKg)} kg = ${fmtDose(q,wantPk0)}, which is over the ${d.cap} mg max. Give ${d.cap} mg.`);
+    else if(wantPk!=null&&!near(uDose,wantPk,0.05))no(`${v.pk} ${d.du}/kg × ${sig(q.wKg)} kg = ${fmtDose(q,wantPk)}, not ${fmtDose(q,uDose)}${unitHint(uDose,wantPk)}.`);
+    else if(d.cap&&uDose>d.cap*1000*1.02)no(`${fmtDose(q,uDose)} is over the ${d.cap} mg max. Cap ${d.n.toLowerCase()} at ${d.cap} mg total, whatever the weight.`);
     else if(uDose>=q.lo*0.98&&uDose<=q.hi*1.02)out.push(['ok',`Dose ${fmtDose(q,uDose)} is within the card range (${fmtDose(q,q.lo)} to ${fmtDose(q,q.hi)} for this patient).`]);
     else no(`Dose ${fmtDose(q,uDose)} is outside the card range of ${cardDose(d)}, which is ${fmtDose(q,q.lo)} to ${fmtDose(q,q.hi)} for this patient${unitHint(uDose,(q.lo+q.hi)/2)}.`);
   }
@@ -404,7 +532,6 @@ function workedHTML(q,sup){
   if(isInf(d))L.push(`Rate: ${sig(exp)} mcg/min × 60 = ${sig(exp*60)} mcg/hr ÷ ${fmtConc(pr.conc,d)} = ${sig(exp*60/pr.conc)} mL/hr.`);
   else L.push(`Volume: ${fmtDose(q,exp)} ÷ ${fmtConc(pr.conc,d)} = ${sig(exp/pr.conc)} mL.`);
   if(d.tip)L.push(d.tip);
-  if(d.notCard)L.push('Hydralazine isn\'t on the drug card. The dose is from your Basic Maintenance notes.');
   if(d.dil)L.push('Other dilutions are fine too, as long as your numbers add up.');
   return `<div class="work"><h3>Worked answer</h3><ol>${L.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
 }
@@ -425,6 +552,7 @@ function save(){try{localStorage.setItem('dd-set',JSON.stringify(S));localStorag
 function renderScore(){
   $('#score').innerHTML=S.mode==='recall'
     ?`<span>Correct <b>${SC.ok}</b>/<b>${SC.n}</b></span><span>Streak <b>${SC.st}</b></span>`
+    :S.mode==='emerg'?`<span>Emergences <b>${SC.em||0}</b></span>${EM&&EM.score.of?`<span>This case <b>${EM.score.got}</b>/<b>${EM.score.of}</b></span>`:''}`
     :`<span>Cases finished <b>${SC.cases}</b></span>${CASE&&CASE.score.of?`<span>This case <b>${CASE.score.got}</b>/<b>${CASE.score.of}</b></span>`:''}`;
 }
 function chips(el,list,isOn,onTap,after){
@@ -436,15 +564,16 @@ function chips(el,list,isOn,onTap,after){
 // ================= MODE TABS =================
 function setMode(m,fromHash){
   S.mode=m;save();
-  $('#recall').hidden=m!=='recall';$('#case').hidden=m!=='case';
-  $('#t-recall').setAttribute('aria-selected',m==='recall');$('#t-case').setAttribute('aria-selected',m==='case');
+  ['recall','case','emerg'].forEach(x=>{$('#'+x).hidden=m!==x;$('#t-'+x).setAttribute('aria-selected',m===x)});
   if(!fromHash&&location.hash!=='#'+m)history.replaceState(null,'','#'+m);
   if(m==='case'&&!CASE)newCase();
+  if(m==='emerg'&&!EM)newEm();
   renderScore();
 }
 $('#t-recall').onclick=()=>setMode('recall');
 $('#t-case').onclick=()=>setMode('case');
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='recall'||h==='case')setMode(h,true)});
+$('#t-emerg').onclick=()=>setMode('emerg');
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='recall'||h==='case'||h==='emerg')setMode(h,true)});
 
 // ================= RECALL MODE =================
 function renderSettings(){
@@ -513,6 +642,17 @@ function newRecallGas(g){
 // ================= CASE MODE =================
 const PROCS=[{n:'laparoscopic cholecystectomy',lap:1},{n:'laparoscopic appendectomy',lap:1},{n:'laparoscopic inguinal hernia repair',lap:1},{n:'laparoscopic hysterectomy',lap:1,sex:'F'},
   {n:'total knee arthroplasty'},{n:'total hip arthroplasty'},{n:'ankle ORIF'},{n:'lumbar laminectomy'},{n:'thyroidectomy'},{n:'mastectomy',sex:'F'},{n:'TURP',sex:'M'},{n:'open ventral hernia repair'}];
+const RSIS=[
+  {n:'laparoscopic appendectomy',lap:1,hx:'Came in with appendicitis and ate a full meal 2 hours ago.',why:'Full stomach: they ate 2 hours ago.'},
+  {n:'exploratory laparotomy for a small bowel obstruction',hx:'Has a small bowel obstruction and has been vomiting all morning.',why:'Bowel obstruction: the stomach is full and can\'t empty.'},
+  {n:'washout and ORIF of an open tibia fracture',hx:'Brought in after a car crash. Nobody knows when they last ate.',why:'Unknown NPO status, so you treat it as a full stomach.'},
+  {n:'laparoscopic appendectomy',lap:1,sex:'F',preg:1,hx:'Is 24 weeks pregnant, with acute appendicitis.',why:'Pregnancy raises the risk of aspiration.'},
+  {n:'repair of an incarcerated inguinal hernia',hx:'Ate lunch an hour before the pain started and feels nauseated.',why:'Full stomach: they ate an hour ago.'},
+  {n:'laparoscopic cholecystectomy',lap:1,hx:'Has severe reflux and tastes stomach acid whenever lying flat.',why:'Too much acid in the stomach (severe reflux).'}];
+const CALM=['NPO since midnight. No reflux.','NPO for 10 hours. No reflux or GI problems.','Last ate dinner last night. No heartburn.'];
+const RSI_ROC=()=>({...byId.roc,dose:{t:'kg',min:1.2,max:1.2},tg:[1.2],tip:'RSI rocuronium is 1.2 mg/kg: it works in 45–60 seconds (0.6 mg/kg takes 60–90). Sugammadex 16 mg/kg reverses it right away if you need to.'});
+const RSI_SUX=()=>({...byId.sux,tip:'Succinylcholine is quick on and quick off (30–60 seconds). Your RSI notes say 1–2.5 mg/kg, but the drug card says 1–1.5 mg/kg, so the site uses the card.'});
+const AGENT={prop:'propofol',etom:'etomidate',ket:'ketamine'};
 const SYRSETS=[[1,3,5,10,20],[1,3,5,10,20],[20],[3,10],[5,20],[10],[3,5,10],[1,10,20],[3,20]];
 const BAGSETS=[[100],[250],[50,100],[100,250],[50],[250,1000],[100,500],[50,250]];
 const SEQ=[
@@ -527,10 +667,13 @@ function seqToken(s){
   if(has('fent','sublimaze'))return 'fent';
   if(has('lido','xylo'))return 'lido';
   if(has('propo','diprivan'))return 'prop';
+  if(has('etomid','amidate'))return 'etom';
+  if(has('ketam','ketalar'))return 'ket';
+  if(has('succ','sux','anectine'))return 'sux';
   if(has('lash','eyelid'))return 'lash';
   if(has('roc','zemuron','paraly'))return 'roc';
   if(has('intub','ett','tube'))return 'intub';
-  if(has('mask','bvm','bag','ventilat'))return 'bvm';
+  if(has('mask','bvm','bag','ventilat')){if(/\b(no|not|don'?t|do not|without|avoid|skip|never)\b/.test(s))return 'nobvm';return 'bvm'}
   if(has('monitor'))return 'mon';
   return null;
 }
@@ -593,32 +736,40 @@ function monitorHTML(v,base){
     <div class="m co"><span class="ml">EtCO₂</span><span class="mv">${v.etco2}${dl('etco2')}</span><span class="ms">mmHg · RR ${v.rr}</span></div></div>`;
 }
 function newCase(){
-  const male=Math.random()<0.5,sex=male?'M':'F';
-  const proc=rnd(PROCS.filter(p=>!p.sex||p.sex===sex));
-  const kg=male?ri(62,135):ri(50,115),age=ri(40,86);
+  const rsi=Math.random()<0.4;
+  let male=Math.random()<0.5,proc,hx,why=null;
+  if(rsi){const r=rnd(RSIS);if(r.sex)male=r.sex==='M';proc=r;hx=r.hx;why=r.why}
+  else{proc=rnd(PROCS.filter(p=>!p.sex||p.sex===(male?'M':'F')));hx=rnd(CALM)}
+  const kg=male?ri(62,135):ri(50,115),age=proc.preg?ri(40,43):ri(40,86);
   const sup={syr:rnd(SYRSETS),bags:rnd(BAGSETS)};
-  const vials={};IND.forEach(([id])=>vials[id]=rnd(byId[id].stocks));
+  const vialIds=rsi?['midazolam','fentanyl','lido','propofol','etomidate','ketamine','roc','sux']:IND.map(x=>x[0]);
+  const vials={};vialIds.forEach(id=>vials[id]=rnd(byId[id].stocks));
   const base={hr:ri(62,84),sbp:ri(112,138),dbp:ri(64,82),spo2:ri(98,100),etco2:ri(34,40),rr:12,rhythm:'Normal sinus rhythm'};
   // events
   const n=S.ev;let keys=shuffle(Object.keys(EV).filter(k=>k!=='tachyFollow'&&!EV[k].gas)).slice(0,n);
   keys.sort((a,b)=>(EV[b].first||0)-(EV[a].first||0));
   const evs=[];keys.forEach(k=>{evs.push(k);if(k==='tachy'&&evs.length<n+1&&Math.random()<0.6)evs.push('tachyFollow')});
   let t=ri(15,20);
-  const steps=[{type:'seq',phase:'ask'}];
-  IND.forEach(([id,tok,role],i)=>steps.push({type:'ind',id,role,idx:i,phase:'dose',q:makeQ(byId[id],{stock:vials[id],kg,mode:'range',tgt:byId[id].dose.min})}));
+  const steps=[{type:'plan',phase:'plan'},{type:'seq',phase:'ask'}];
+  if(rsi){
+    steps.push({type:'ind',slot:'ind',id:'propofol',role:'Induction agent',idx:0,n:2,phase:'dose',q:makeQ(byId.propofol,{stock:vials.propofol,kg,mode:'range'})});
+    steps.push({type:'ind',slot:'para',id:'roc',role:'Paralytic, RSI dose. It goes in right after the induction agent',idx:1,n:2,phase:'dose',q:makeQ(RSI_ROC(),{stock:vials.roc,kg,mode:'range'})});
+  }else IND.forEach(([id,tok,role],i)=>steps.push({type:'ind',id,role,idx:i,n:IND.length,phase:'dose',q:makeQ(byId[id],{stock:vials[id],kg,mode:'range',tgt:byId[id].dose.min})}));
   steps.push({type:'intub',phase:'next'},{type:'setup',phase:'ask'},{type:'mac',phase:'ask'});
   evs.forEach(k=>{const e=EV[k];const time=k==='hypoTachy'?ri(3,6):t;if(k!=='hypoTachy')t=time+ri(10,18);
     steps.push({type:'event',k,time,when:e.when||(proc.lap&&Math.random()<0.4?'Right after insufflation':rnd(WHENS)),phase:'choose',tries:0,v:e.mk(base)})});
   steps.push({type:'end',phase:'end'});
-  CASE={male,age,kg,proc,sup,vials,base,steps,i:0,log:[],score:{got:0,of:0},counted:false};
+  CASE={male,age,kg,proc,hx,why,rsi,sup,vials,vialIds,base,steps,i:0,log:[],score:{got:0,of:0},counted:false,agent:'propofol',para:'roc'};
   steps.forEach(s=>s.parts=[introHTML(s)]);
   renderCase();renderScore();
 }
 function introHTML(s){
   const c=CASE;
-  if(s.type==='seq')return `<span class="eyebrow">Before you start</span><h2>What's your induction sequence?</h2><p>Type each step on its own line, in order. Include the checks, not just the drugs.</p>`;
-  if(s.type==='ind'){const d=byId[s.id];return `<span class="eyebrow">Induction · step ${s.idx+1} of ${IND.length} drugs</span><h2>${d.n}</h2><p>${s.role}. What dose, how do you prepare it, and how much do you give?</p>${labelHTML(d,s.q.stock)}`}
-  if(s.type==='intub')return `<span class="eyebrow">Airway</span><h2>Intubated</h2><p>Eyelash reflex is gone. You mask ventilate easily, give the rocuronium, and intubate. EtCO₂ confirms the tube and breath sounds are equal. The patient is hooked up to the machine.</p><p><b>Baseline vitals after intubation.</b> Write these down. A 20–30% change from baseline is significant.</p>${monitorHTML(c.base)}`;
+  if(s.type==='plan')return `<span class="eyebrow">Before you start</span><h2>Standard induction or RSI?</h2><p>Read the case above. How will you put this patient to sleep?</p>`;
+  if(s.type==='seq')return c.rsi?`<span class="eyebrow">Before you start</span><h2>What's your RSI sequence?</h2><p>Type each step on its own line, in order. Include what you will and won't do, not just the drugs.</p>`
+    :`<span class="eyebrow">Before you start</span><h2>What's your induction sequence?</h2><p>Type each step on its own line, in order. Include the checks, not just the drugs.</p>`;
+  if(s.type==='ind'){const d=byId[s.id];return `<span class="eyebrow">${c.rsi?'RSI':'Induction'} · step ${s.idx+1} of ${s.n} drugs</span><h2>${d.n}</h2><p>${s.role}. What dose, how do you prepare it, and how much do you give?</p>${labelHTML(d,s.q.stock)}`}
+  if(s.type==='intub')return `<span class="eyebrow">Airway</span><h2>Intubated</h2><p>${c.rsi?`You preoxygenated, pushed the ${c.agent}, then the ${c.para==='sux'?'succinylcholine':'rocuronium'} right away, with no bag-mask breaths. ${c.para==='sux'?'30–60':'45–60'} seconds later you intubate.`:'Eyelash reflex is gone. You mask ventilate easily, give the rocuronium, and intubate.'} EtCO₂ confirms the tube and breath sounds are equal. The patient is hooked up to the machine.</p><p><b>Baseline vitals after intubation.</b> Write these down. A 20–30% change from baseline is significant.</p>${monitorHTML(c.base)}`;
   if(s.type==='setup')return `<span class="eyebrow">After intubation</span><h2>Okay, what's next?</h2><p>The patient is on the machine. What three things do you do before the case gets going?</p>`;
   if(s.type==='mac')return `<span class="eyebrow">Before incision</span><h2>How much sevo?</h2><p>You're running 1 MAC of sevoflurane for this ${c.age}-year-old. What % do you dial in?</p>${gasLabel(GASES[0])}`;
   if(s.type==='event'){const e=EV[s.k];return `<span class="eyebrow">${s.time} min after induction</span><h2>${s.when}</h2>${e.lead?`<p>${e.lead}</p>`:'<p>The monitor changes.</p>'}${monitorHTML(s.v,c.base)}<p class="hint">Baseline: HR ${c.base.hr} · BP ${c.base.sbp}/${c.base.dbp} · SpO₂ ${c.base.spo2} · EtCO₂ ${c.base.etco2}</p>`}
@@ -628,15 +779,16 @@ function briefHTML(){
   const c=CASE;
   return `<section class="panel card"><span class="eyebrow">Case</span>
     <h2>${c.age}-year-old ${c.male?'man':'woman'}, ${c.kg} kg</h2>
-    <p>Scheduled for a ${c.proc.n} under general anesthesia with an endotracheal tube. Standard ASA monitors are on.</p>
+    <p>${c.rsi?'Urgent':'Scheduled for a'} ${c.rsi?c.proc.n:c.proc.n} under general anesthesia with an endotracheal tube. ${c.hx} Standard ASA monitors are on.</p>
     <div class="cart">
       <span class="k">Syringes</span><span class="v">${c.sup.syr.map(s=>s+' mL').join(' · ')}</span>
       <span class="k">NS bags</span><span class="v">${c.sup.bags.map(b=>b+' mL').join(' · ')}</span>
-      <span class="k">Vials</span><span class="v">${IND.map(([id])=>`${byId[id].n} ${fmtConc(c.vials[id],byId[id])}`).join(' · ')}</span>
+      <span class="k">Vials</span><span class="v">${c.vialIds.map(id=>`${byId[id].n} ${fmtConc(c.vials[id],byId[id])}`).join(' · ')}</span>
     </div></section>`;
 }
 function controlsHTML(s){
   if(s.phase==='next')return `<div class="btns"><button class="b primary" type="button" id="c-next">Continue</button></div>`;
+  if(s.phase==='plan')return `<div class="mc"><button class="b ghost" type="button" id="c-std">Standard induction</button><button class="b ghost" type="button" id="c-rsi">Rapid sequence induction (RSI)</button></div>`;
   if(s.type==='setup')return `<form id="c-setup" autocomplete="off"><label for="c-setuptxt" class="hint">Type your answer</label><div class="row"><div class="in" style="flex:1"><input id="c-setuptxt" class="wide" style="width:100%"></div><button class="b primary" type="submit">Submit</button></div></form>`;
   if(s.type==='mac')return `<form id="c-mac" autocomplete="off"><div class="row"><label for="c-mactxt">Sevo</label><div class="in"><input id="c-mactxt" inputmode="decimal"><span class="u">%</span></div><button class="b primary" type="submit">Dial it in</button></div></form>`;
   if(s.type==='seq')return `<form id="c-seq"><label for="c-seqtxt" class="hint">One step per line</label><textarea id="c-seqtxt" placeholder="First step&#10;Second step&#10;…"></textarea><div class="btns"><button class="b primary" type="submit">Check sequence</button></div></form>`;
@@ -659,6 +811,7 @@ function point(ok){CASE.score.of++;if(ok)CASE.score.got++}
 function advance(){const c=CASE,s=c.steps[c.i];c.log.push(`<section class="panel card">${s.parts.join('')}</section>`);c.i++;renderCase()}
 function bindCase(s){
   const nx=$('#c-next');if(nx)nx.onclick=advance;
+  const pa=$('#c-std'),pb=$('#c-rsi');if(pa){pa.onclick=()=>gradePlan(s,'std');pb.onclick=()=>gradePlan(s,'rsi')}
   const ag=$('#c-again');if(ag)ag.onclick=newCase;
   const sq=$('#c-seq');if(sq)sq.addEventListener('submit',e=>{e.preventDefault();gradeSeq(s,$('#c-seqtxt').value)});
   const df=$('#c-form');if(df)df.addEventListener('submit',e=>{e.preventDefault();gradeCaseDose(s)});
@@ -692,11 +845,53 @@ function gradeMac(s,txt){
   }
   s.phase='next';renderCase();
 }
+function gradePlan(s,ch){
+  const c=CASE,ok=ch===(c.rsi?'rsi':'std');point(ok);
+  s.parts.push(`<div class="echo">${ch==='rsi'?'Rapid sequence induction':'Standard induction'}</div><div class="verdict ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</div>`,
+    c.rsi?`<p>${c.why} That's a risk of aspiration, so this is a <b>rapid sequence induction</b>: preoxygenate, no bag-mask breaths, and give the paralytic right after the induction agent.</p>`
+         :`<p>NPO with no reflux, so there's no special aspiration risk. This is a <b>standard induction</b>: you check that you can mask ventilate before you give the paralytic.</p>`);
+  s.phase='next';renderCase();
+}
+const SLBL={preox:'Preoxygenate',midaz:'Midazolam',fent:'Fentanyl',lido:'Lidocaine',prop:'Propofol',etom:'Etomidate',ket:'Ketamine',lash:'Check eyelash reflex',bvm:'Bag-mask ventilate',nobvm:'No bag-mask breaths',roc:'Rocuronium',sux:'Succinylcholine',intub:'Intubate'};
+function gradeSeqRSI(s,toks,lines){
+  const c=CASE,ks=toks.filter(t=>t.k&&t.k!=='mon').map(t=>t.k);
+  const core=[];ks.map(k=>AGENT[k]?'ind':k==='roc'||k==='sux'?'para':k).filter(k=>['preox','ind','para','intub'].includes(k)).forEach(k=>{if(core[core.length-1]!==k)core.push(k)});
+  const want=['preox','ind','para','intub'],bag=ks.includes('bvm');
+  const iI=ks.findIndex(k=>AGENT[k]),late=iI>=0&&ks.some((k,i)=>['midaz','fent','lido'].includes(k)&&i>iI);
+  const ok=core.length===want.length&&core.every((k,i)=>k===want[i])&&!bag&&!late;
+  point(ok);
+  const ag=ks.find(k=>AGENT[k]);c.agent=AGENT[ag]||'propofol';
+  c.para=ks.includes('sux')&&!ks.includes('roc')?'sux':'roc';
+  const unk=toks.filter(t=>!t.k).map(t=>t.l);
+  const RSEQ=['Preoxygenate (no bag-mask breaths)','Induction agent: propofol (or etomidate or ketamine)','Paralytic right away: rocuronium 1.2 mg/kg (or succinylcholine)','Intubate'];
+  const notes=[];
+  if(!ks.includes('preox'))notes.push(['no','Preoxygenate first. You won\'t be bagging, so the oxygen already in the lungs has to last.']);
+  if(bag)notes.push(['no','No bag-mask breaths in an RSI. Bagging pushes air past the lower esophageal sphincter into the stomach, and food can come back up.']);
+  if(!ag)notes.push(['no','You need an induction agent (propofol, etomidate or ketamine).']);
+  if(!ks.includes('roc')&&!ks.includes('sux'))notes.push(['no','You need a paralytic: rocuronium 1.2 mg/kg or succinylcholine.']);
+  if(!ks.includes('intub'))notes.push(['no','Finish with intubating.']);
+  if(late)notes.push(['warn','Midazolam, fentanyl or lidocaine go before the induction agent, not after.']);
+  if(ks.includes('lash'))notes.push(['warn','Checking the eyelash reflex is fine, but don\'t wait around: the paralytic goes in right after the induction agent.']);
+  if(ks.includes('nobvm'))notes.push(['ok','Right: no bag-mask breaths.']);
+  s.parts.push(`<div class="echo">${esc(lines.join(' → '))}</div>`,`<div class="verdict ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</div>`,
+    `<div class="seqcmp"><div><span class="eyebrow">Yours, as I read it</span><ol>${ks.map(k=>`<li class="${k==='bvm'?'no':'ok'}">${SLBL[k]||k}</li>`).join('')||'<li class="no">Nothing recognized</li>'}</ol></div><div><span class="eyebrow">RSI (your notes)</span><ol>${RSEQ.map(x=>`<li>${x}</li>`).join('')}</ol></div></div>`
+    +notes.map(([k,t])=>`<div class="step ${k}"><span class="mk">${k==='ok'?'✓':k==='no'?'✗':'!'}</span><span>${t}</span></div>`).join('')
+    +(unk.length?`<div class="step warn"><span class="mk">!</span><span>Didn't recognize: ${esc(unk.join('; '))}.</span></div>`:''));
+  // dose steps follow what you chose
+  c.steps.forEach(x=>{
+    if(x.slot==='ind'){x.id=c.agent;x.q=makeQ(byId[c.agent],{stock:c.vials[c.agent],kg:c.kg,mode:'range'});x.parts=[introHTML(x)]}
+    if(x.slot==='para'){x.id=c.para;x.q=makeQ(c.para==='sux'?RSI_SUX():RSI_ROC(),{stock:c.vials[c.para],kg:c.kg,mode:'range'});x.parts=[introHTML(x)]}
+    if(x.type==='intub')x.parts=[introHTML(x)];
+  });
+  s.phase='next';renderCase();
+}
 function gradeSeq(s,txt){
   const lines=txt.split(/\n|;|→|->|,|\bthen\b/i).map(x=>x.replace(/^\s*(\d+[\).:-]?|[-•*])\s*/,'').trim()).filter(Boolean);
   if(!lines.length)return;
   const toks=lines.map(l=>({l,k:seqToken(l)}));
-  const got=toks.filter(t=>t.k&&t.k!=='preox'&&t.k!=='mon').map(t=>t.k);
+  if(CASE.rsi)return gradeSeqRSI(s,toks,lines);
+  const got=toks.filter(t=>t.k&&SEQ.some(x=>x.k===t.k)).map(t=>t.k);
+  const extra=toks.filter(t=>t.k&&!SEQ.some(x=>x.k===t.k)&&!['preox','mon','nobvm'].includes(t.k)).map(t=>SLBL[t.k]||t.k);
   const want=SEQ.map(x=>x.k);
   const ok=got.length===want.length&&got.every((k,i)=>k===want[i]);
   point(ok);
@@ -708,6 +903,7 @@ function gradeSeq(s,txt){
     `<div class="seqcmp"><div><span class="eyebrow">Yours, as I read it</span><ol>${yours||'<li class="no">Nothing recognized</li>'}</ol></div><div><span class="eyebrow">The sequence</span><ol>${SEQ.map(x=>`<li>${x.t}</li>`).join('')}</ol></div></div>`
     +(missing.length?`<div class="step no"><span class="mk">✗</span><span>Missing: ${missing.join(', ')}.</span></div>`:'')
     +(unk.length?`<div class="step warn"><span class="mk">!</span><span>Didn't recognize: ${esc(unk.join('; '))}.</span></div>`:'')
+    +(extra.length?`<div class="step warn"><span class="mk">!</span><span>Not part of your standard sequence: ${esc(extra.join(', '))}.</span></div>`:'')
     +(toks.some(t=>t.k==='preox')?`<div class="step ok"><span class="mk">✓</span><span>Preoxygenation counts as setup, so it's fine to include.</span></div>`:''));
   s.phase='next';renderCase();
 }
@@ -757,12 +953,319 @@ function advanceEvent(s,tok){
 function renderEvCount(){chips($('#evcount'),[[2,'2'],[3,'3'],[4,'4']],v=>S.ev===v,v=>S.ev=v,renderEvCount)}
 $('#c-new').onclick=newCase;
 
+// ================= EMERGENCE MODE =================
+let EM=null;
+const od=(id,dose,x={})=>({...byId[id],dose,...x});
+const LARY_PROP=od('propofol',{t:'fix',min:30,max:50},{tg:[30,40,50],tip:'Laryngospasm: 30–50 mg of propofol can break an early spasm while you support ventilation. If it\'s severe or persistent, titrate up (often 1–2 mg/kg).'});
+const LARY_SUX=od('sux',{t:'fix',min:20,max:40},{tg:[20,40],tip:'Laryngospasm rescue: 20–40 mg. A severe case may need about 1 mg/kg and reintubation. Don\'t be scared to give it.'});
+const PUSH_EPI=od('epi',{t:'fix',min:30,max:30},{tg:[30],dil:{1000:[1,100]},tip:'From your emergence notes: 1 mL of epi (1 mg/mL) into a 100 mL NS bag is about 10 mcg/mL. Give 3 mL = 30 mcg.'});
+const OPIOIDS=['fentanyl','hydromorphone','morphine'];
+const E_ORDER=['Re-preoxygenate (FiO₂ 100%)','Think about pain','Give drive to breathe (lower RR, let CO₂ rise)','Give strength (TOF, then reversal)','Gas off, fresh gas flow up, make sure they\'re awake','Zofran for PONV','Suction, then extubate'];
+const E_LBL={preox:E_ORDER[0],pain:E_ORDER[1],drive:E_ORDER[2],str:E_ORDER[3],gas:E_ORDER[4],ponv:E_ORDER[5],extub:E_ORDER[6]};
+const EBLURB={
+  decVent:'Lowering RR (or TV) lets CO₂ build back up so the brainstem has a reason to breathe.',
+  incVent:'That blows off even more CO₂.',
+  spont:'Bagging with the APL open, or PSV, lets the patient breathe without the vent fighting them.',
+  gasOff:'Turning the gas off wakes the patient up.',
+  glyco:'Glycopyrrolate is the anticholinergic that goes with neostigmine. It isn\'t a reversal by itself.',
+  atropine:'Atropine is an anticholinergic that goes with neostigmine. It isn\'t a reversal by itself.'};
+function emTokens(s){
+  s=s.toLowerCase();const out={};const add=(k,l=1)=>{if(!(out[k]>=l))out[k]=l};
+  const has=(...w)=>w.some(x=>s.includes(x));
+  if(/(let|allow).{0,20}co2|co2.{0,15}(rise|go up|come up|climb|build)|(raise|increase|incr|bring up).{0,10}(et)?co2|hypovent/.test(s))add('decVent',5);
+  const vent=/\brr\b|resp|\brate\b|tidal|\btv\b|minute|ventilat|\bvent\b|\bmv\b/.test(s);
+  if(vent&&has('dec','lower','reduc','down','↓','less','slow','drop'))add('decVent',5);
+  if(vent&&!out.decVent&&has('inc','rais','up','↑','higher','more','faster'))add('incVent',5);
+  if(/bvm|\bbag|manual|\bapl\b|\bpsv\b|pressure support|spontaneous|\bsv\b|assist/.test(s))add('spont',5);
+  if((/sevo|\bgas\b|volatile|agent|vapo|\biso\b|\bdes\b/.test(s)&&has('off','down','lower','decreas','stop','reduc','↓'))||/fresh gas|\bfgf\b|flows?\b.{0,12}(up|10|high|incr)|(incr|turn up|raise|up).{0,12}flow|wash/.test(s))add('gasOff',5);
+  for(const d of D)for(const a of d.al)if(s.includes(a))add(d.id,a.length);
+  return out;
+}
+const pickTok=(m,list)=>list.filter(k=>m[k]!=null).sort((a,b)=>m[b]-m[a])[0];
+function eTok(l){
+  l=l.toLowerCase();const has=(...w)=>w.some(x=>l.includes(x));
+  if(has('preox','pre-ox','pre ox','re-ox','reox','oxygenat','fio2','100%','o2'))return 'preox';
+  if(has('zofran','ondans','ponv','antiemet','nausea'))return 'ponv';
+  if(has('extub','pull the tube','pull tube','suction'))return 'extub';
+  if(has('strength','tof','twitch','revers','neostig','sugam','bridion','glyco','nmb','paraly','train'))return 'str';
+  if(has('pain','analges','opioid','fent','dilaudid','hydromorph','morph'))return 'pain';
+  if(has('drive','co2','spont','hypovent','minute')||/\brr\b|\bmv\b|breath/.test(l))return 'drive';
+  if(has('gas','sevo','volatile','flow','fgf','wash','wake','awake','conscious','command','turn off','agent'))return 'gas';
+  return null;
+}
+function pointE(ok){EM.score.of++;if(ok)EM.score.got++}
+function tofText(t){return t.k==='deep'?'TOF count <b>0 of 4</b>. Post-tetanic count <b>2</b>.':t.k==='mod'?'TOF count <b>2 of 4</b>.':`TOF count <b>4 of 4</b>, TOF ratio <b>${t.r}</b>.`}
+function newEm(){
+  const male=Math.random()<0.5,preg=!male&&Math.random()<0.15;
+  const age=preg?ri(40,43):ri(40,86),kg=male?ri(62,135):ri(50,115);
+  const proc=preg?{n:'laparoscopic appendectomy'}:rnd(PROCS.filter(p=>!p.sex||p.sex===(male?'M':'F')));
+  const cis=!preg&&Math.random()<0.2;
+  const tof=cis?{k:'min'}:rnd([{k:'min'},{k:'min'},{k:'mod'},{k:'mod'},{k:'deep'}]);
+  if(tof.k==='min')tof.r=(ri(4,8)/10).toFixed(1);
+  const sup={syr:rnd(SYRSETS),bags:rnd([[100],[100,250],[50,100],[100,500]])};
+  const ac=preg?'atropine':'glyco';
+  const vialIds=['neo',ac,'suga','ondansetron','hydromorphone','fentanyl','propofol','sux','epi'];
+  const vials={};vialIds.forEach(id=>vials[id]=rnd(byId[id].stocks));
+  const base={hr:ri(62,82),sbp:ri(112,136),dbp:ri(64,80),spo2:ri(99,100),etco2:ri(29,31),rr:12,rhythm:'Normal sinus rhythm'};
+  const hx=preg?'She is 20 weeks pregnant.':cis?'Has chronic kidney disease, so cisatracurium was the paralytic.':'Healthy apart from controlled hypertension.';
+  EM={male,preg,age,kg,proc,cis,tof,sup,ac,vialIds,vials,base,hx,i:0,log:[],score:{got:0,of:0},counted:false,
+      dur:rnd(['1 hour 40 minutes','2 hours','2 hours 15 minutes','1 hour 25 minutes','3 hours']),mac:sig(adjMac(2,age)),tv:Math.round(kg*7/10)*10,steps:[]};
+  const S2=EM.steps;
+  S2.push({k:'seq',phase:'seq',parts:[`<span class="eyebrow">Closure cue</span><h2>The surgeon asks for sutures</h2><p>The resident starts closing. Plan your emergence. Type each step on its own line, in order.</p>`]});
+  S2.push(stepDrive(),stepCleft(),stepPain(),stepTof(),stepGas(),stepWash(),stepPonv(),stepReady());
+  if(Math.random()<0.5)S2.push(stepLary());else S2.push({k:'smooth',phase:'next',parts:[`<span class="eyebrow">Extubation</span><h2>Extubated</h2><p>You suction, then pull the tube. The patient coughs, takes deep breaths on a face mask and says their name. SpO₂ 99%.</p>`]});
+  S2.push({k:'end',phase:'end',parts:[]});
+  renderEm();renderScore();
+}
+function emMon(v){return monitorHTML(v,EM.base)}
+function stepDrive(){const v={...EM.base,etco2:ri(27,30)};return {k:'drive',phase:'act',want:['decVent'],tries:0,v,
+  parts:[`<span class="eyebrow">Drive to breathe</span><h2>Closing the skin</h2><p>FiO₂ is at 100% and suction is ready. The patient isn't breathing over the vent. EtCO₂ is ${v.etco2}.</p>${emMon(v)}`],
+  right:'Yes. Lowering the RR (or TV) lets CO₂ build back up to 35–45 so the brainstem has a reason to breathe. During apnea CO₂ rises 6–12 mmHg in the first minute, then 3–4 mmHg each minute.',
+  whyNot:t=>t==='incVent'?'That blows off even more CO₂. They have no drive to breathe because the EtCO₂ is low.':t==='gasOff'?'Not yet. Strength comes before consciousness, so they don\'t wake up without the strength to breathe.':t==='spont'?'They aren\'t trying to breathe yet, so there\'s nothing to support. First give them a reason to breathe.':null,
+  done:s=>{s.parts.push(`<p><b>EtCO₂ climbs to ${ri(37,41)}.</b> A notch appears in the plateau of the capnogram.</p>`);s.phase='next'}}}
+function stepCleft(){return {k:'cleft',phase:'act',want:['spont'],tries:0,
+  parts:[`<span class="eyebrow">Drive to breathe</span><h2>A curare cleft</h2><p>The notch in the EtCO₂ plateau keeps showing up between vent breaths. What do you do?</p>`],
+  right:'Yes. A curare cleft means the patient is trying to breathe. Don\'t fight them: bag with the APL valve fully open, or switch to PSV. Make sure the breaths are patient-triggered.',
+  whyNot:t=>t==='decVent'||t==='incVent'?'They\'re trying to breathe now. Changing the vent settings still fights them.':null,
+  answer:'Bag with the APL valve open, or switch to PSV',
+  done:s=>{s.parts.push(`<p><b>The patient is breathing on their own.</b></p>`);s.phase='next'}}}
+function stepPain(){const b=EM.base,v={...b,hr:Math.round(b.hr*1.28),sbp:Math.round(b.sbp*1.22),dbp:Math.round(b.dbp*1.15),rr:ri(26,30),etco2:ri(33,36)};
+  return {k:'pain',phase:'act',want:OPIOIDS,tries:0,v,
+  parts:[`<span class="eyebrow">Spontaneous breathing</span><h2>Now that they're breathing</h2><p>RR ${v.rr} and shallow (TV about ${Math.round(EM.kg*4/10)*10} mL). HR and BP are up from baseline. They aren't awake yet.</p>${emMon(v)}<p>What does this tell you, and what do you give?</p>`],
+  right:'Yes. Fast, shallow breathing with a high HR and BP is pain. Opioids shift the CO₂ curve to the right, so titrate: treat the pain but keep them breathing.',
+  whyNot:t=>['labetalol','esmolol','metoprolol','hydral'].includes(t)?'That treats the numbers, not the cause. Fast, shallow breathing with a high HR and BP on emergence is pain.':t==='decVent'||t==='incVent'?'They\'re breathing on their own now. Their pattern is telling you something.':null,
+  answer:'An opioid (fentanyl, hydromorphone or morphine)',
+  dose:t=>makeQ(byId[t],{stock:EM.vials[t]??rnd(byId[t].stocks),kg:EM.kg,mode:'range'}),
+  afterDose:s=>{s.parts.push(`<p><b>Breathing slows to RR ${ri(14,17)} with bigger breaths, and HR and BP come down.</b></p>`)}}}
+function stepTof(){const t=EM.tof;
+  const want=t.k==='min'?(EM.cis?['neo']:['neo','suga']):['suga'];
+  const tgt=t.k==='deep'?4:2;
+  return {k:'tof',phase:'act',want,tries:0,
+  parts:[`<span class="eyebrow">Strength to breathe</span><h2>Train-of-four</h2><p>Quantitative TOF at the adductor pollicis (${EM.cis?'cisatracurium':'rocuronium'}): ${tofText(t)}</p><p>What reversal do you give?</p>`],
+  right:k=>k==='neo'?'Yes. Neostigmine fits a minimal block (TOF count 4, ratio 0.4–0.9). It peaks in 10–15 minutes, and it always needs an anticholinergic.'
+    :t.k==='min'?'That works too, but neostigmine is the pick for a minimal block like this. For sugammadex here, 2 mg/kg.'
+    :t.k==='mod'?'Yes. TOF 2 of 4 is too deep for neostigmine. Sugammadex works in 1–2 minutes.'
+    :'Yes. TOF 0 with a post-tetanic count is a deep block, too deep for neostigmine. Sugammadex works in 1–2 minutes.',
+  whyNot:k=>k==='neo'?'Neostigmine only works for a minimal block: TOF count 4 and a ratio of 0.4–0.9. This block is too deep.'
+    :k==='suga'&&EM.cis?'Sugammadex only reverses rocuronium and vecuronium, not cisatracurium. (It\'s also best avoided in renal impairment.)'
+    :k==='glyco'||k==='atropine'?EBLURB[k]:null,
+  answer:want[0]==='neo'?'Neostigmine (with an anticholinergic)':`Sugammadex ${tgt} mg/kg`,
+  dose:k=>k==='neo'?makeQ(byId.neo,{stock:EM.vials.neo,kg:EM.kg,mode:'range'}):makeQ(byId.suga,{stock:EM.vials.suga,kg:EM.kg,mode:'target',tgt}),
+  afterDose:(s,v,r,k)=>{
+    if(k==='neo'){
+      const q=s.q,mg=v.dose!=null?v.dose*DU[v.doseU]/1000:null;
+      const good=r.ok&&mg!=null?mg:Math.min((q.lo+q.hi)/2000,5);
+      EM.steps.splice(EM.i+1,0,stepAnti(Math.round(good*100)/100));
+    }else{
+      if(!EM.male)s.parts.push(`<p class="hint">Sugammadex makes hormonal birth control unreliable for a week, so tell her before she goes home.</p>`);
+      if(Math.random()<0.35)EM.steps.splice(EM.i+1,0,stepBrady());
+    }}}}
+function stepAnti(neoMg){const preg=EM.preg;
+  return {k:'anti',phase:'act',want:preg?['atropine']:['glyco','atropine'],tries:0,neoMg,
+  parts:[`<span class="eyebrow">Strength to breathe</span><h2>With the neostigmine</h2><p>You're giving ${sig(neoMg)} mg of neostigmine. What do you give with it?</p>`],
+  right:k=>k==='glyco'?'Yes. Glycopyrrolate is the first choice: it blocks neostigmine\'s SLUDGE effects (and bradycardia), and it doesn\'t cross the BBB or placenta. 0.2 mg per 1 mg of neostigmine.'
+    :preg?'Yes. She\'s pregnant: neostigmine crosses the placenta, and atropine does too, so it protects the baby from bradycardia. Glyco doesn\'t cross. 0.4 mg per 1 mg of neostigmine.'
+    :'That works (0.4 mg per 1 mg of neostigmine), but glycopyrrolate is your first choice.',
+  whyNot:k=>k==='glyco'&&preg?'She\'s pregnant. Neostigmine crosses the placenta but glyco doesn\'t, so the baby gets neostigmine with no protection from bradycardia. Atropine crosses too.':null,
+  answer:preg?'Atropine (she\'s pregnant)':'Glycopyrrolate',
+  dose:k=>{const ratio=k==='glyco'?0.2:0.4,tgt=Math.round(neoMg*ratio*100)/100;
+    const d=od(k,{t:'fix',min:tgt,max:tgt},{tip:`${ratio} mg of ${k==='glyco'?'glyco':'atropine'} per 1 mg of neostigmine: ${sig(neoMg)} mg × ${ratio} = ${sig(tgt)} mg.`});
+    return makeQ(d,{stock:EM.vials[k]??rnd(d.stocks),kg:EM.kg,mode:'target',tgt})}}}
+function stepBrady(){const b=EM.base,v={...b,hr:ri(32,38),sbp:Math.round(b.sbp*.62),dbp:Math.round(b.dbp*.6),rhythm:'Sinus bradycardia'};
+  return {k:'brady',phase:'act',want:['epi'],tries:0,v,
+  parts:[`<span class="eyebrow">2 minutes after the sugammadex</span><h2>HR drops</h2>${emMon(v)}<p>What do you give?</p>`],
+  right:'Yes. Sugammadex can cause severe bradycardia that isn\'t muscarinic, so an anticholinergic won\'t fix it. Your notes say epi.',
+  whyNot:k=>['glyco','atropine','ephedrine'].includes(k)?'Sugammadex bradycardia isn\'t muscarinic, so this won\'t reliably fix it. Your notes say to use a different drug.':null,
+  answer:'Epinephrine (push dose)',
+  dose:()=>makeQ(PUSH_EPI,{stock:1000,kg:EM.kg,mode:'target',tgt:30}),
+  afterDose:s=>{s.parts.push(`<p><b>HR comes back to ${EM.base.hr+ri(2,10)} and BP recovers.</b></p>`)}}}
+function stepGas(){const r=(ri(92,97)/100).toFixed(2);
+  return {k:'gas',phase:'act',want:['gasOff'],tries:0,
+  parts:[`<span class="eyebrow">Consciousness</span><h2>Strength is back</h2><p>Recheck at the adductor pollicis: TOF ratio <b>${r}</b>. They're breathing well on their own. Sevo is still at ${EM.mac}%. What's next to wake them up?</p>`],
+  right:'Yes. Turn the sevo off and turn the fresh gas flow up (about 10 L/min) to wash it out. Keep giving oxygen and supporting breaths. Sevo takes about 10–20 minutes.',
+  whyNot:k=>byId[k]?'No drug for this step. Think about what is keeping them asleep.':k==='decVent'||k==='incVent'||k==='spont'?'Breathing is already handled. Think about what is keeping them asleep.':null,
+  answer:'Turn the gas off and turn fresh gas flow up',
+  done:s=>{s.parts.push(`<p><b>Sevo is off and flows are at 10 L/min.</b> The end-tidal sevo starts to fall.</p>`);s.phase='next'}}}
+const WASHQ=[
+  {q:'This patient got isoflurane instead of sevo. Compared with sevo, how fast will they wake up?',o:[['More slowly, because iso dissolves in blood more (1.4)',1],['Faster, because iso is the more potent agent',0],['About the same once the vaporizer is off',0]],w:'Iso\'s blood:gas coefficient is 1.4: it wants to stay in the blood and is taken up by fat, so it washes out more slowly. Sevo is 0.65.'},
+  {q:'Which agent washes out fastest once you turn it off?',o:[['Desflurane, blood:gas 0.42',1],['Sevoflurane, blood:gas 0.65',0],['Isoflurane, blood:gas 1.4',0]],w:'The lower the blood:gas coefficient, the less dissolves in blood, so the faster the onset and the recovery. Des 0.42 is fastest (not used in kids), then sevo 0.65, then iso 1.4.'},
+  {q:'Why does a low blood:gas coefficient mean a faster wake-up?',o:[['Less agent dissolves in blood, so it leaves fast',1],['The agent is more potent, so less of it is given',0],['It has a higher vapor pressure at 20°C',0]],w:'A low blood:gas coefficient means the agent would rather be a gas than dissolve in blood. Less is stored in blood (and fat), so it washes out quickly.'}];
+function stepWash(){const w=rnd(WASHQ);
+  return {k:'wash',phase:'mc',opts:shuffle(w.o.map(([t,ok])=>({t,ok}))),why:w.w,
+  parts:[`<span class="eyebrow">Washout</span><h2>Quick question</h2><p>${w.q}</p>`]}}
+function stepPonv(){return {k:'ponv',phase:'act',want:['ondansetron'],tries:0,
+  parts:[`<span class="eyebrow">End of surgery</span><h2>PONV</h2><p>The last stitches are going in. Dexamethasone 8 mg was given at induction. What do you give for PONV now?</p>`],
+  right:'Yes. Ondansetron 4 mg IV at the end of surgery. It\'s a 5-HT3 antagonist (watch the QTc), onset 30 seconds and lasts about 4 hours.',
+  whyNot:k=>k==='dexamethasone'?'Dexamethasone was already given at induction. Its effect is delayed (1–2 hours), so it belongs at the start.':k==='metoclopramide'?'Your emergence notes use a different drug at the end of surgery.':null,
+  answer:'Ondansetron (Zofran)',
+  dose:()=>makeQ(byId.ondansetron,{stock:EM.vials.ondansetron,kg:EM.kg,mode:'range'})}}
+const READY_OPTS=['Breathing rate (RR 10–20)','Tidal volume (≥ 5 mL/kg)','TOF ratio (≥ 0.9)','Awake and following commands'];
+function stepReady(){
+  const kg=EM.kg,fail=Math.random()<0.7?rnd(['rr','tv','tofr','awake','stage2']):null;
+  const r={rr:ri(12,18),tv:Math.round(kg*ri(6,8)/10)*10,spo2:ri(98,100),etco2:ri(38,44),tofr:(ri(91,97)/100).toFixed(2),cons:'Opens their eyes and squeezes your hand when you ask.'};
+  if(fail==='rr')r.rr=ri(6,8);
+  if(fail==='tv')r.tv=Math.round(kg*ri(30,42)/100)*10;
+  if(fail==='tofr')r.tofr=(ri(76,84)/100).toFixed(2);
+  if(fail==='awake')r.cons='Coughing and moving on the tube with their eyes open, but not following commands.';
+  if(fail==='stage2')r.cons='Breath-holding and bucking on the tube. Eyes not opening, pupils dilated.';
+  EM.ready={fail,r};
+  return {k:'ready',phase:'mc',opts:[{t:'Suction and extubate now',ok:!fail},{t:'Not yet',ok:!!fail}],
+  why:fail?'Something on this list isn\'t there yet.':'Every criterion is met.',
+  parts:[`<span class="eyebrow">Extubation</span><h2>Ready to pull the tube?</h2><div class="cart">
+    <span class="k">RR</span><span class="v">${r.rr} /min</span>
+    <span class="k">TV</span><span class="v">${r.tv} mL (${kg} kg)</span>
+    <span class="k">SpO₂</span><span class="v">${r.spo2}% on FiO₂ 100%</span>
+    <span class="k">EtCO₂</span><span class="v">${r.etco2}, steady waveform</span>
+    <span class="k">TOF ratio</span><span class="v">${r.tofr}</span>
+    <span class="k">Patient</span><span class="v">${r.cons}</span></div>`],
+  after:s=>{if(fail)EM.steps.splice(EM.i+1,0,stepReady2())}}}
+const READY_FIX={rr:'Keep supporting their breathing and let the CO₂ build. Too much opioid can do this too, so think about what you gave.',
+  tv:k=>`Keep supporting with PSV or the bag until the TV is at least 5 mL/kg (${Math.round(k*5)} mL for this patient).`,
+  tofr:'Give more reversal and recheck at the adductor pollicis until the TOF ratio is 0.9 or more.',
+  awake:'Moving, coughing and opening the eyes aren\'t the same as awake, and they don\'t prove the muscles have recovered. Wait until they follow a command.',
+  stage2:'This is Guedel stage 2 (excitement). Don\'t touch the larynx in stage 2: no suctioning and no extubating. Wait for them to come through it.'};
+function stepReady2(){const f=EM.ready.fail,ansI=f==='rr'?0:f==='tv'?1:f==='tofr'?2:3;
+  const fix=typeof READY_FIX[f]==='function'?READY_FIX[f](EM.kg):READY_FIX[f];
+  return {k:'ready2',phase:'mc',opts:READY_OPTS.map((t,i)=>({t,ok:i===ansI})),why:fix,
+  parts:[`<span class="eyebrow">Extubation</span><h2>What's missing?</h2><p>Look at the list again. Which criterion isn't met?</p>`],
+  after:s=>{s.parts.push(`<p><b>A few minutes later every criterion is met.</b> You suction, then pull the tube.</p>`)}}}
+function stepLary(){const v={...EM.base,spo2:ri(86,89),etco2:0,rr:0,hr:EM.base.hr+ri(10,20)};
+  return {k:'lary',phase:'act',want:['propofol'],tries:0,v,
+  parts:[`<span class="eyebrow">Right after extubation</span><h2>Stridor, then silence</h2><p>You suction and pull the tube. A few breaths later there's high-pitched stridor, then nothing. The chest is moving but no air is, and SpO₂ is falling.</p>${emMon(v)}<p>It's a laryngospasm. What drug do you give first?</p>`],
+  right:'Yes. A small propofol bolus can break an early spasm while you give positive pressure with the bag.',
+  nudge:k=>k==='spont'?'Yes, give positive pressure with the bag, but it isn\'t breaking. What drug do you give?':null,
+  whyNot:k=>k==='sux'?'Not first. Start with a small propofol bolus while you support ventilation. Sux is for when it persists or SpO₂ keeps falling.':null,
+  answer:'A small propofol bolus',
+  dose:()=>makeQ(LARY_PROP,{stock:EM.vials.propofol,kg:EM.kg,mode:'range'}),
+  afterDose:s=>{EM.steps.splice(EM.i+1,0,stepLary2())}}}
+function stepLary2(){const v={...EM.base,spo2:ri(74,79),etco2:0,rr:0,hr:EM.base.hr+ri(18,28)};
+  return {k:'lary2',phase:'act',want:['sux'],tries:0,v,
+  parts:[`<span class="eyebrow">Still spasming</span><h2>Complete closure</h2><p>No air moves at all, even with positive pressure. SpO₂ keeps dropping.</p>${emMon(v)}<p>What now?</p>`],
+  right:'Yes. Persistent spasm, worsening hypoxemia or complete closure means succinylcholine. Don\'t be scared to give it: you\'ll have a bigger problem if you don\'t.',
+  whyNot:k=>k==='propofol'?'You already tried propofol and it isn\'t breaking. Time for the next step.':null,
+  answer:'Succinylcholine',
+  dose:()=>makeQ(LARY_SUX,{stock:EM.vials.sux,kg:EM.kg,mode:'range'}),
+  afterDose:s=>{s.parts.push(`<p><b>The cords open.</b> You bag-mask ventilate and SpO₂ climbs back to 98%. Watch for pulmonary edema: they were pulling hard against closed cords.</p>`)}}}
+
+function emBrief(){const c=EM;
+  return `<section class="panel card"><span class="eyebrow">Emergence case</span>
+    <h2>${c.age}-year-old ${c.male?'man':'woman'}, ${c.kg} kg</h2>
+    <p>Finishing a ${c.proc.n} under general with an endotracheal tube, ${c.dur} long. ${c.hx}</p>
+    <div class="cart">
+      <span class="k">Given</span><span class="v">Propofol, fentanyl 100 mcg, ${c.cis?'cisatracurium':'rocuronium'} (last dose 40 min ago), dexamethasone 8 mg at induction</span>
+      <span class="k">Now</span><span class="v">Sevo ${c.mac}%, FiO₂ 50%, flows 2 L/min. Volume control, RR 12, TV ${c.tv} mL</span>
+      <span class="k">Syringes</span><span class="v">${c.sup.syr.map(s=>s+' mL').join(' · ')}</span>
+      <span class="k">NS bags</span><span class="v">${c.sup.bags.map(b=>b+' mL').join(' · ')}</span>
+      <span class="k">Vials</span><span class="v">${c.vialIds.map(id=>`${byId[id].n} ${fmtConc(c.vials[id],byId[id])}`).join(' · ')}</span>
+    </div></section>`;
+}
+function emControls(s){
+  if(s.phase==='next')return `<div class="btns"><button class="b primary" type="button" id="e-next">Continue</button></div>`;
+  if(s.phase==='seq')return `<form id="e-seq"><label for="e-seqtxt" class="hint">One step per line</label><textarea id="e-seqtxt" placeholder="First step&#10;Second step&#10;…"></textarea><div class="btns"><button class="b primary" type="submit">Check order</button></div></form>`;
+  if(s.phase==='act')return `<form id="e-act" autocomplete="off"><label for="e-acttxt"><b>What do you do?</b></label><div class="row"><div class="in"><input id="e-acttxt" class="wide" list="actions" placeholder="Drug, or what you change"></div><button class="b primary" type="submit">Submit</button></div></form>`;
+  if(s.phase==='mc')return `<div class="mc">${s.opts.map((o,i)=>`<button class="b ghost" type="button" data-mc="${i}">${o.t}</button>`).join('')}</div>`;
+  if(s.phase==='dose')return formHTML('e',s.q,EM.sup);
+  if(s.phase==='end')return `<div class="btns"><button class="b primary" type="button" id="e-again">Start a new emergence</button></div>`;
+  return '';
+}
+function renderEm(){
+  const c=EM,s=c.steps[c.i];
+  if(s.phase==='end'&&!c.counted){c.counted=true;SC.em=(SC.em||0)+1;save();
+    s.parts=[`<span class="eyebrow">Emergence complete</span><h2>${c.score.got} of ${c.score.of} correct</h2><p>The patient is extubated and on the way to PACU. Every step is logged above.</p>`];}
+  $('#e-feed').innerHTML=emBrief()+c.log.join('')+`<section class="panel card active" id="e-active">${s.parts.join('')}${emControls(s)}</section>`;
+  bindEm(s);renderScore();
+  const act=$('#e-active');if(c.i>0||s.parts.length>1)act.scrollIntoView({behavior:'smooth',block:'start'});
+  const f=act.querySelector('textarea,input');if(f&&c.i>0)f.focus({preventScroll:true});
+}
+function emAdvance(){const c=EM,s=c.steps[c.i];c.log.push(`<section class="panel card">${s.parts.join('')}</section>`);c.i++;renderEm()}
+function bindEm(s){
+  const nx=$('#e-next');if(nx)nx.onclick=emAdvance;
+  const ag=$('#e-again');if(ag)ag.onclick=newEm;
+  const sq=$('#e-seq');if(sq)sq.addEventListener('submit',e=>{e.preventDefault();gradeESeq(s,$('#e-seqtxt').value)});
+  const af=$('#e-act');if(af)af.addEventListener('submit',e=>{e.preventDefault();gradeEAct(s,$('#e-acttxt').value)});
+  const df=$('#e-form');if(df)df.addEventListener('submit',e=>{e.preventDefault();gradeEDose(s)});
+  document.querySelectorAll('#e-active [data-mc]').forEach(b=>b.onclick=()=>gradeEMc(s,+b.dataset.mc));
+}
+function gradeESeq(s,txt){
+  const lines=txt.split(/\n|;|→|->|\bthen\b/i).map(x=>x.replace(/^\s*(\d+[\).:-]?|[-•*])\s*/,'').trim()).filter(Boolean);
+  if(!lines.length)return;
+  const toks=lines.map(l=>({l,k:eTok(l)}));
+  const ks=[];toks.forEach(t=>{if(t.k&&ks[ks.length-1]!==t.k)ks.push(t.k)});
+  const core=[];ks.forEach(k=>{if(k!=='ponv'&&!core.includes(k))core.push(k)});
+  const want=['preox','pain','drive','str','gas','extub'];
+  const pI=ks.indexOf('ponv'),xI=ks.lastIndexOf('extub');
+  const ok=core.length===want.length&&core.every((k,i)=>k===want[i])&&pI>=0&&pI<xI;
+  pointE(ok);
+  const missing=[...want,'ponv'].filter(k=>!ks.includes(k)).map(k=>E_LBL[k]);
+  const unk=toks.filter(t=>!t.k).map(t=>t.l);
+  s.parts.push(`<div class="echo">${esc(lines.join(' → '))}</div>`,
+    `<div class="verdict ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</div>`,
+    `<div class="seqcmp"><div><span class="eyebrow">Yours, as I read it</span><ol>${ks.map((k,i)=>`<li class="${k==='ponv'||k===want[core.indexOf(k)]&&core.indexOf(k)===want.indexOf(k)?'ok':'no'}">${E_LBL[k]}</li>`).join('')||'<li class="no">Nothing recognized</li>'}</ol></div><div><span class="eyebrow">The order (your notes)</span><ol>${E_ORDER.map(x=>`<li>${x}</li>`).join('')}</ol></div></div>`
+    +(missing.length?`<div class="step no"><span class="mk">✗</span><span>Missing: ${missing.join('; ')}.</span></div>`:'')
+    +(pI>xI&&xI>=0?`<div class="step no"><span class="mk">✗</span><span>Zofran goes in before the tube comes out.</span></div>`:'')
+    +(unk.length?`<div class="step warn"><span class="mk">!</span><span>Didn't recognize: ${esc(unk.join('; '))}.</span></div>`:'')
+    +`<p class="hint">Strength comes before consciousness: you don't want them awake without the strength to breathe.</p>`);
+  s.phase='next';renderEm();
+}
+function emName(k){return k==='decVent'?'lower the RR or TV':k==='incVent'?'raise the RR or TV':k==='spont'?'support their own breathing':k==='gasOff'?'turn the gas off':byId[k]?byId[k].n.toLowerCase():k}
+function gradeEAct(s,txt){
+  const m=emTokens(txt),all=Object.keys(m);
+  if(!all.length){s.parts.push(`<div class="echo">${esc(txt||'(blank)')}</div><div class="step warn"><span class="mk">!</span><span>I didn't recognize that. Type a drug name, or what you change ("lower the RR", "switch to PSV", "turn the sevo off").</span></div>`);renderEm();return}
+  s.parts.push(`<div class="echo">${esc(txt)}</div>`);
+  const hit=pickTok(m,s.want);
+  if(hit){
+    if(!s.tries)pointE(true);
+    const rt=typeof s.right==='function'?s.right(hit):s.right;
+    s.parts.push(`<div class="step ok"><span class="mk">✓</span><span>${rt}</span></div>`);
+    emOnRight(s,hit);return;
+  }
+  const tok=all.sort((a,b)=>m[b]-m[a])[0];
+  const nudge=s.nudge&&s.nudge(tok);
+  if(nudge){s.parts.push(`<div class="step warn"><span class="mk">!</span><span>${nudge}</span></div>`);renderEm();return}
+  s.tries++;
+  const why=(s.whyNot&&s.whyNot(tok))||EBLURB[tok]||`${emName(tok)[0].toUpperCase()+emName(tok).slice(1)} isn't the move here.`;
+  if(s.tries>=2){
+    pointE(false);
+    const w=s.want[0],rt=typeof s.right==='function'?s.right(w):s.right;
+    s.parts.push(`<div class="step no"><span class="mk">✗</span><span>${why}</span></div><div class="step warn"><span class="mk">!</span><span>The answer is <b>${s.answer||emName(w)}</b>. ${rt}</span></div>`);
+    emOnRight(s,w);
+  }else{
+    s.parts.push(`<div class="step no"><span class="mk">✗</span><span>${why} Try again.</span></div>`);renderEm();
+  }
+}
+function emOnRight(s,tok){
+  if(s.dose){const q=s.dose(tok);s.q=q;s.doseTok=tok;
+    s.parts.push(`<p><b>How much ${q.d.n.toLowerCase()}, and how do you prepare it?</b></p>${labelHTML(q.d,q.stock)}`);s.phase='dose';renderEm();return}
+  if(s.done)s.done(s);else s.phase='next';
+  renderEm();
+}
+function gradeEDose(s){
+  const v=readForm('e'),r=gradeDose(s.q,v,EM.sup);
+  pointE(r.ok);
+  s.parts.push(echoHTML(s.q,v),resultHTML(r),workedHTML(s.q,EM.sup));
+  s.phase='next';
+  if(s.afterDose)s.afterDose(s,v,r,s.doseTok);
+  renderEm();
+}
+function gradeEMc(s,i){
+  const o=s.opts[i],right=s.opts.find(x=>x.ok);
+  pointE(o.ok);
+  s.parts.push(`<div class="echo">${esc(o.t)}</div><div class="verdict ${o.ok?'ok':'no'}">${o.ok?'Correct':'Not quite'}</div>`
+    +(o.ok?'':`<div class="step warn"><span class="mk">!</span><span>The answer is <b>${right.t}</b>.</span></div>`)
+    +`<p>${s.why}</p>`);
+  s.phase='next';
+  if(s.after)s.after(s);
+  renderEm();
+}
+$('#e-new').onclick=newEm;
+
+
 // ================= INIT =================
 $('#actions').innerHTML=[...Object.values(ACT_NAME),...D.map(d=>d.n)].map(x=>`<option value="${x}">`).join('');
 $('#reftbl tbody').innerHTML=GASES.map(g=>`<tr><td><span class="sw" style="background-color:${g.col}"></span>${g.n}</td><td>${g.tr}</td><td>Inhalation agent</td><td class="n">MAC ${g.mac}%</td><td class="n">at age 40</td></tr>`).join('')+CARD.map(d=>`<tr><td><span class="sw" style="background-color:${d.col}${d.st?';background-image:repeating-linear-gradient(135deg,#fff 0 2px,transparent 2px 5px)':''}"></span>${d.n}</td><td>${d.tr}</td><td>${d.cls}</td><td class="n">${d.card}</td><td class="n">${cardDose(d)}</td></tr>`).join('');
 renderSettings();renderEvCount();newRecall();
 const h0=location.hash.slice(1);
-setMode(h0==='case'||h0==='recall'?h0:(S.mode==='case'?'case':'recall'),true);
+setMode(['case','recall','emerg'].includes(h0)?h0:(['case','emerg'].includes(S.mode)?S.mode:'recall'),true);
 </script>
 
 </body>
