@@ -189,7 +189,7 @@ function home(){
   <section class="panel">
     <p class="eyebrow">Step 1 · Pick lectures</p>
     <h2>What's on your list?</h2>
-    <div class="row" id="tp">${TOPICS.filter(t=>!t.g).map(t=>chip(t,B)).join('')}<div style="flex-basis:100%;margin-top:12px"><div class="row" style="align-items:center;margin-bottom:8px"><p class="eyebrow" style="margin:0">📖 Textbooks · by chapter (M &amp; M and Stoelting) (${B.filter(q=>MMIDS.includes(q[1])).length})</p><button class="tb" type="button" id="mmall">${MMIDS.every(x=>ST.topics.includes(x))?'Clear textbooks':'All textbooks'}</button></div><div class="row">${TOPICS.filter(t=>t.g).map(t=>chip(t,B)).join('')}</div></div></div>
+    <div class="row" id="tp">${TOPICS.filter(t=>!t.g).map(t=>chip(t,B)).join('')}<div style="flex-basis:100%;margin-top:12px"><div class="row" style="align-items:center;margin-bottom:8px"><p class="eyebrow" style="margin:0">📖 M &amp; M + Stoelting · by chapter (${B.filter(q=>MMIDS.includes(q[1])).length})</p><button class="tb" type="button" id="mmall">${MMIDS.every(x=>ST.topics.includes(x))?'Clear M &amp; M + Stoelting':'All M &amp; M + Stoelting'}</button></div><div class="row">${TOPICS.filter(t=>t.g).map(t=>chip(t,B)).join('')}</div></div></div>
     <div class="row" style="margin-top:8px"><button class="tb" type="button" id="all">Select all</button><button class="tb" type="button" id="none">Clear</button></div>
   </section>
   <section class="panel">
