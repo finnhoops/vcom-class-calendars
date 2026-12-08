@@ -259,12 +259,12 @@ function renderCk(){
   if(q.pos>=q.queue.length){
     const missN=q.roundMiss.length;
     if(missN){
-      c.innerHTML=`<div class="done"><p class="verdict no">${q.round>1?'Retry round '+q.round:'Round'} done: ${q.right} of ${q.queue.length}</p><p>${missN} to try again. The next round is only the ones you missed.</p><button class="b primary" type="button" id="retry">Start retry round ${q.round+1}</button></div>`;
-      $('#retry').onclick=()=>{ST.quiz={part:p,queue:shuffle(q.roundMiss),pos:0,right:0,round:q.round+1,roundMiss:[]};save();renderCk();$('#ck').scrollIntoView({behavior:'smooth',block:'start'})};
+      c.innerHTML=`<div class="done"><p class="verdict no">${q.round>1?'Retry round '+q.round:'Round'} done: ${q.right} of ${q.queue.length}</p><p>${missN} to try again. The next round is only the ones you missed.</p><button class="b primary" type="button" id="retry">Start retry round ${q.round+1}</button></div>${backBtn(q)}`;wireBack(q);
+      $('#retry').onclick=()=>{ST.quiz={part:p,queue:shuffle(q.roundMiss),pos:0,right:0,round:q.round+1,roundMiss:[],hist:q.hist||[]};save();renderCk();$('#ck').scrollIntoView({behavior:'smooth',block:'start'})};
     }else{
       ST.passed[p]=true;save();renderStats();renderTabs();
       c.innerHTML=`<div class="done"><p class="verdict ok">Checkpoint passed!</p><p>You got every question right${q.round>1?' after '+q.round+' rounds':''}.</p>
-        <div class="row" style="justify-content:center">${p<FINAL?`<button class="b primary" type="button" id="onward">${p===LAST?'Go to the final mix':'On to part '+(p+1)}</button>`:''}<button class="b ghost" type="button" id="again">Another set</button></div></div>`;
+        <div class="row" style="justify-content:center">${p<FINAL?`<button class="b primary" type="button" id="onward">${p===LAST?'Go to the final mix':'On to part '+(p+1)}</button>`:''}<button class="b ghost" type="button" id="again">Another set</button></div></div>${backBtn(q)}`;wireBack(q);
       if(p<FINAL)$('#onward').onclick=()=>goPart(p===LAST?FINAL:p+1);
       $('#again').onclick=()=>{ST.quiz=null;save();renderCk()};
     }
@@ -278,23 +278,45 @@ function renderCk(){
     <p class="q">${esc(Q[2])}</p>
     <div class="opts">${opts.map((o,i)=>`<button class="opt" type="button" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${esc(o.t)}</span></button>`).join('')}</div>
     <div class="fb" id="fb" hidden></div></div>
+    ${backBtn(q)}
     <p class="note" style="margin-top:8px">Your place in each part's quiz is saved, even if you switch parts or close the page.</p>`;
   c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  wireBack(q);
+}
+function backBtn(q){return (q&&q.hist&&q.hist.length)?'<div class="row" style="margin-top:10px"><button class="b ghost" type="button" id="qback">← Back</button></div>':''}
+function wireBack(q){const b=$('#qback');if(b)b.onclick=()=>qView(q.hist.length-1)}
+function qView(k){
+  const q=ST.quiz,c=$('#ck');if(!q||!q.hist||!q.hist.length)return;k=Math.max(0,Math.min(k,q.hist.length-1));
+  const h=q.hist[k],Q=byId[h.id];if(!Q){renderCk();return}
+  window.CUR=null;
+  const ok=h.o[h.p]===Q[3],why=t=>{const w=Q[5].find(x=>x[0]===t);return w?w[1]:''};
+  c.innerHTML=`<p class="eyebrow">${ST.part===FINAL?'Final mix':'Checkpoint '+ST.part} · looking back</p>
+    <div class="qcard"><div class="qmeta"><span>Answered question ${k+1} of ${q.hist.length}</span><span>${ok?'You got it right':'You missed it'}</span></div>
+    <p class="q">${esc(Q[2])}</p>
+    <div class="opts">${h.o.map((t,i)=>`<button class="opt ${t===Q[3]?'right':''} ${i===h.p&&!ok?'wrong':''}" type="button" disabled><span class="k">${'ABCD'[i]}</span><span>${esc(t)}</span></button>`).join('')}</div>
+    <div class="fb"><div class="verdict ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</div>${ok?'':`<p class="why"><b>Why that's wrong:</b> ${esc(why(h.o[h.p]))}</p><p class="why"><strong>Answer:</strong> ${esc(Q[3])}</p>`}<p class="src">${esc(Q[4])}</p></div></div>
+    <div class="row" style="margin-top:10px">${k>0?'<button class="b ghost" type="button" id="vb">← Back</button>':''}${k<q.hist.length-1?'<button class="b ghost" type="button" id="vf">Forward →</button>':''}<button class="b primary" type="button" id="vr">Return to the quiz</button></div>
+    <p class="note" style="margin-top:8px">Looking back doesn't change your score or your place.</p>`;
+  if($('#vb'))$('#vb').onclick=()=>qView(k-1);if($('#vf'))$('#vf').onclick=()=>qView(k+1);
+  $('#vr').onclick=()=>{renderCk();$('#ck').scrollIntoView({behavior:'smooth',block:'start'})};
+  $('#ck').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function start(list){ST.quiz={part:ST.part,queue:list,pos:0,right:0,round:1,roundMiss:[]};save();renderCk();$('#ck').scrollIntoView({behavior:'smooth',block:'start'})}
 function answer(i){
   const C=window.CUR;if(!C||C.answered)return;C.answered=true;
   const q=ST.quiz,Q=byId[C.id],o=C.opts[i],s=ST.stats[C.id]||(ST.stats[C.id]={seen:0,miss:0,fixed:false});
   s.seen++;
+  (q.hist=q.hist||[]).push({id:C.id,o:C.opts.map(x=>x.t),p:i});if(q.hist.length>400)q.hist.shift();
   if(o.ok){q.right++;if(s.miss)s.fixed=true}
   else{s.miss++;s.fixed=false;if(ST.pin['f'+C.id]===-1)delete ST.pin['f'+C.id];if(!q.roundMiss.includes(C.id))q.roundMiss.push(C.id)}
   document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(C.opts[j].ok)b.classList.add('right');if(j===i&&!o.ok)b.classList.add('wrong')});
   const fb=$('#fb');fb.hidden=false;
   fb.innerHTML=`<div class="verdict ${o.ok?'ok':'no'}">${o.ok?'Correct':'Not quite'}</div>`+
     (o.ok?'':`<p class="why"><b>Why that's wrong:</b> ${esc(o.why)}</p><p class="why"><strong>Answer:</strong> ${esc(Q[3])}</p>`)+
-    `<p class="src">${esc(Q[4])}</p><div class="row"><button class="b primary" type="button" id="nx">${q.pos+1>=q.queue.length?'Finish round':'Next question'}</button><span id="pinwrap">${pinHtml('f'+C.id)}</span></div>`;
+    `<p class="src">${esc(Q[4])}</p><div class="row"><button class="b primary" type="button" id="nx">${q.pos+1>=q.queue.length?'Finish round':'Next question'}</button><span id="pinwrap">${pinHtml('f'+C.id)}</span>${q.hist.length>1?'<button class="b ghost" type="button" id="qback">← Back</button>':''}</div>`;
   const pw=()=>{const w=$('#pinwrap');if(w){w.innerHTML=pinHtml('f'+C.id);wirePins(w,pw)}};wirePins(fb,pw);
   q.pos++;save();renderStats();
+  if($('#qback'))$('#qback').onclick=()=>qView(q.hist.length-2);
   const nx=$('#nx');nx.onclick=()=>{renderCk();$('#ck').scrollIntoView({behavior:'smooth',block:'start'})};nx.focus({preventScroll:true});
 }
 document.addEventListener('keydown',e=>{if($('#fccard')&&!e.metaKey&&!e.ctrlKey&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
