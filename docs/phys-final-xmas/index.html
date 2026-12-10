@@ -197,7 +197,7 @@ function home(){
     <h2>How much tonight?</h2>
     <div class="modes">
       <button class="mode" type="button" data-m="all" ${pool.length?'':'disabled'}><b>🎄 Everything</b><span>All ${pool.length} questions, shuffled</span></button>
-      <button class="mode" type="button" data-m="quick" ${pool.length?'':'disabled'}><b>🎅 Quick 25</b><span>Unseen and missed questions first</span></button>
+      <button class="mode" type="button" data-m="quick" ${pool.length?'':'disabled'}><b>🎅 Quick 25</b><span>Mixed from every section you picked, favoring missed and unseen ones</span></button>
       <button class="mode" type="button" data-m="miss" ${mis.length?'':'disabled'}><b>🧊 My mistakes</b><span>${mis.length?mis.length+' question'+(mis.length>1?'s':'')+' to get right on the first try':'Nothing missed yet'}</span></button>
       <button class="mode" type="button" data-m="star" ${stp.length?'':'disabled'}><b>⭐ My starred list</b><span>${stp.length?stp.length+' starred question'+(stp.length>1?'s':'')+'. They stay until you take them off':'Star questions to practice them here'}</span></button>
     </div>
@@ -229,8 +229,12 @@ function home(){
 function startRun(m){
   const pool=BQ().filter(q=>ST.topics.includes(q[1]));let list,label;
   if(m==='all'){list=shuffle(pool);label='Everything run'}
-  else if(m==='quick'){const mis=shuffle(pool.filter(q=>(ST.stats[q[0]]||{}).miss&&!(ST.stats[q[0]]||{}).cleared)),un=shuffle(pool.filter(q=>!ST.stats[q[0]])),rest=shuffle(pool.filter(q=>ST.stats[q[0]]&&!mis.includes(q)));
-    list=[...mis,...un,...rest].slice(0,25);label='Quick 25'}
+  else if(m==='quick'){
+    /* each section keeps its own priority line (missed, then unseen, then the rest); take turns across sections so every picked section shows up, then shuffle */
+    const tier=q=>{const s=ST.stats[q[0]];return s&&s.miss&&!s.cleared?0:!s?1:2};
+    const lines=shuffle([...new Set(pool.map(q=>q[1]))]).map(t=>{const qs=pool.filter(q=>q[1]===t);return [0,1,2].flatMap(k=>shuffle(qs.filter(q=>tier(q)===k)))});
+    const pick=[];for(let r=0;pick.length<25&&lines.some(l=>l.length);r++)for(const l of lines){if(pick.length>=25)break;if(l.length)pick.push(l.shift())}
+    list=shuffle(pick);label='Quick 25'}
   else if(m==='star'||m==='starall'){list=shuffle(ST.starred.map(id=>byId[id]).filter(q=>(m==='starall'||inBank(q))&&ST.topics.includes(q[1])));label='Starred run'}
   else{list=shuffle(missedEver().filter(q=>ST.topics.includes(q[1])));label='Mistakes run'}
   if(ST.bank==='board'&&m!=='starall')label='Bloom 3-4 · '+label;
