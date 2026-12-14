@@ -60,7 +60,7 @@ h3{font-size:1.05rem;margin:18px 0 6px}
 .b.green{background:var(--green);color:#fff}
 .b:disabled{opacity:.5;cursor:default}
 .note{color:var(--muted);font-size:.88rem}
-.banks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.banks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:0 0 14px}
 .bank{font:inherit;text-align:left;border:2px solid var(--line);background:var(--surface);color:var(--fg);border-radius:12px;padding:10px 14px;cursor:pointer}
 .bank b{display:block;font-size:1.05rem}
 .bank span{font-size:.82rem;color:var(--muted)}
@@ -170,8 +170,8 @@ function toggleStar(id){ST.starred=isStar(id)?ST.starred.filter(x=>x!==id):[...S
   document.querySelectorAll(`.star[data-s="${id}"]`).forEach(b=>{const on=isStar(id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'★ Starred':'☆ Star'});
   const c=$('#starcount');if(c)c.textContent=ST.starred.length}
 document.addEventListener('click',e=>{const b=e.target.closest('.star[data-s]');if(b){e.preventDefault();toggleStar(b.dataset.s)}});
-const isB=q=>q[0][0]==='b',inBank=q=>isB(q)===(ST.bank==='board'),BQ=()=>QS.filter(inBank);
-const BANKS={lec:{name:'🎄 Bloom 1-2',sub:'Remember and understand: every slide, fact by fact'},board:{name:'🧠 Bloom 3-4',sub:'Apply and analyze: patient cases like Kirk writes them'}};
+const isB=q=>q[0][0]==='b',inBank=q=>ST.bank==='pics'?q.length>6:isB(q)===(ST.bank==='board'),BQ=()=>QS.filter(inBank);
+const BANKS={lec:{name:'🎄 Bloom 1-2',sub:'Remember and understand: every slide, fact by fact'},board:{name:'🧠 Bloom 3-4',sub:'Apply and analyze: patient cases like Kirk writes them'},pics:{name:'🖼️ Pictures',sub:'Just the waveforms, echo views and rhythm strips (both levels)'}};
 const missedEver=()=>BQ().filter(q=>{const s=ST.stats[q[0]];return s&&s.miss>0&&!s.cleared});
 
 /* ---------- home ---------- */
@@ -182,7 +182,7 @@ function home(){
   ${ST.run?`<section class="panel" style="border-color:var(--gold)"><p class="eyebrow">Unwrap where you left off</p>
     <h2>Keep going 🎁</h2><p>You're on question ${Math.min(ST.run.pos+1,ST.run.queue.length)} of ${ST.run.queue.length} in your ${esc(ST.run.label)}. ${ST.run.firstRight} right on the first try so far.</p>
     <div class="row" style="margin-top:10px"><button class="b primary" type="button" id="resume">Resume</button><button class="b ghost" type="button" id="endrun">End it and see my report</button></div></section>`:''}
-  <div class="banks" role="tablist">${Object.entries(BANKS).map(([k,v])=>`<button class="bank" type="button" role="tab" data-bank="${k}" aria-selected="${ST.bank===k}"><b>${v.name} (${QS.filter(q=>isB(q)===(k==='board')).length})</b><span>${v.sub}</span></button>`).join('')}</div>
+  <div class="banks" role="tablist">${Object.entries(BANKS).map(([k,v])=>`<button class="bank" type="button" role="tab" data-bank="${k}" aria-selected="${ST.bank===k}"><b>${v.name} (${QS.filter(q=>k==='pics'?q.length>6:isB(q)===(k==='board')).length})</b><span>${v.sub}</span></button>`).join('')}</div>
   ${ST.bank==='board'?`<p class="note" style="margin:-4px 0 14px">Kirk said his questions are cases: a patient, their EKG or waveform, and the most likely cause. Each case puts a slide fact to work, and each answer cites its slide.</p>`:''}
   <section class="panel">
     <p class="eyebrow">Step 1 · Pick lectures</p>
@@ -234,7 +234,7 @@ function startRun(m){
     list=shuffle(pick);label='Quick 25'}
   else if(m==='star'||m==='starall'){list=shuffle(ST.starred.map(id=>byId[id]).filter(q=>(m==='starall'||inBank(q))&&ST.topics.includes(q[1])));label='Starred run'}
   else{list=shuffle(missedEver().filter(q=>ST.topics.includes(q[1])));label='Mistakes run'}
-  if(ST.bank==='board'&&m!=='starall')label='Bloom 3-4 · '+label;
+  if(ST.bank==='board'&&m!=='starall')label='Bloom 3-4 · '+label;else if(ST.bank==='pics'&&m!=='starall')label='Pictures · '+label;
   ST.run={label,queue:list.map(q=>q[0]),pos:0,firstRight:0,first:{},missed:{},cur:null,started:Date.now()};
   save();render();toTop();
 }
@@ -343,7 +343,7 @@ function finish(){
 }
 function report(L,allTime){
   let rows,title;
-  if(allTime){rows=BQ().filter(q=>ST.stats[q[0]]).map(q=>{const s=ST.stats[q[0]];return{q,right:s.miss===0?1:0,miss:s.miss}});title='All-time report · '+(ST.bank==='board'?'Bloom 3-4':'Bloom 1-2')}
+  if(allTime){rows=BQ().filter(q=>ST.stats[q[0]]).map(q=>{const s=ST.stats[q[0]];return{q,right:s.miss===0?1:0,miss:s.miss}});title='All-time report · '+(ST.bank==='board'?'Bloom 3-4':ST.bank==='pics'?'Pictures':'Bloom 1-2')}
   else{rows=Object.keys(L.first).filter(id=>byId[id]).map(id=>({q:byId[id],right:L.first[id],miss:L.missed[id]||0}));title=`Report: ${L.label}`}
   const n=rows.length,right=rows.filter(r=>r.right).length,pct=n?Math.round(right/n*100):0;
   const by=TOPICS.map(t=>{const r=rows.filter(x=>x.q[1]===t.id);return{t,n:r.length,ok:r.filter(x=>x.right).length}}).filter(x=>x.n);
