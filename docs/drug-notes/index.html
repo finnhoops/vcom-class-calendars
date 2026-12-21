@@ -84,6 +84,9 @@ textarea{min-height:110px;resize:vertical}
 .ncard{border:1px solid var(--line);border-radius:8px;padding:12px 14px}
 .ncard ul{margin:6px 0 0;padding-left:20px}
 .ncard .cls{color:var(--accent);font-weight:700}
+.ctab{width:100%;border-collapse:collapse;font-size:.85rem}.ctab th,.ctab td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}.ctab th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.ccrow{display:flex;flex-direction:column;gap:4px}
+.hint{font-size:.85rem;color:var(--warn)}
 .prog{display:grid;grid-template-columns:minmax(120px,1.3fr) 2fr auto;gap:8px 12px;align-items:center;font-size:.92rem}
 .mono{font-family:var(--f-mono);font-size:.85rem;color:var(--muted)}
 kbd{font-family:var(--f-mono);font-size:.78rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--field)}
@@ -98,12 +101,14 @@ kbd{font-family:var(--f-mono);font-size:.78rem;border:1px solid var(--line);bord
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-tab="today">Today</button>
     <button class="tab" role="tab" data-tab="practice">Practice</button>
+    <button class="tab" role="tab" data-tab="card">Drug card</button>
     <button class="tab" role="tab" data-tab="notes">Notes</button>
     <button class="tab" role="tab" data-tab="progress">Progress</button>
   </nav>
   <main id="main" class="panel"></main>
 </div>
 <script src="data.js"></script>
+<script src="card.js"></script>
 <script>
 (function(){
 const {sections:SECS,drugs:DR}=window.DRUG_DATA;
@@ -172,7 +177,7 @@ function startPractice(missedOnly){let pool=DR.map((d,i)=>i).filter(i=>ST.psecs.
   cards=shuffle(cards);if(ST.plim!=='all')cards=cards.slice(0,+ST.plim);
   startSession(cards,missedOnly?'Missed pile':'Practice')}
 
-function renderCard(){const M=$('#main');
+function renderCard(){if(SES.kind==='card')return renderCC();const M=$('#main');
   if(SES.pos>=SES.cards.length)return renderEnd();
   const card=SES.cards[SES.pos],d=DR[card.i],askC=card.items.includes('c'),fIdx=card.items.filter(x=>x!=='c');
   card.res=card.res||{};card.stage=card.stage||(ST.dump&&!card.re&&fIdx.length?'dump':askC?'cls':'facts');
@@ -232,17 +237,98 @@ function wireQuit(){$('#quit').onclick=()=>{SES.pos=SES.cards.length;renderEnd()
 function finishCard(card,d){const wrong=[];
   card.items.forEach(x=>{const r=card.res[x];const ok=!!(r&&r.ok);
     if(!card.re){SES.firstTotal++;if(ok)SES.firstRight++}
-    mark(d,x,ok);if(!ok){wrong.push(x);SES.missed.add(card.i)}});
+    mark(d,x,ok);if(!ok){wrong.push(x);SES.missed.add(DR[card.i].n)}});
   if(card.fresh){ST.newLog[today()]=newToday()+1}
   save();paintScore();
   if(wrong.length){const at=Math.min(SES.pos+4,SES.cards.length);SES.cards.splice(at,0,{i:card.i,items:wrong,re:true})}
   SES.pos++;renderCard()}
 function renderEnd(){const M=$('#main');const pct=SES.firstTotal?Math.round(100*SES.firstRight/SES.firstTotal):0;
-  const miss=[...SES.missed].map(i=>DR[i].n);
+  const miss=[...SES.missed];
   M.innerHTML=`<h2>Session done</h2><p>First-try score: <b>${SES.firstRight} / ${SES.firstTotal}</b> (${pct}%).</p>
   ${miss.length?`<p class="note">You relearned these until you got them right. They'll come back tomorrow: ${miss.map(esc).join(', ')}.</p>`:'<p class="note">Clean run. Everything moves to a longer review gap.</p>'}
   <div class="row"><button class="b" id="back" type="button">Back</button></div>`;
   $('#back').onclick=()=>{SES=null;render()};SES=null;paintScore()}
+
+/* ---------- Drug card tab ---------- */
+const {groups:CG,rows:CR}=window.DRUG_CARD;const CGN=Object.fromEntries(CG.map(g=>[g[0],g[1]])),CGK=Object.fromEntries(CG.map(g=>[g[0],g[2]]));
+const FIELDS=[['a','Type of agent'],['t','Trade name'],['g','Generic name'],['y','Drug type'],['c','Standard concentration'],['d','IV dose']];
+const FNAME=Object.fromEntries(FIELDS);
+const PH={a:'e.g. Induction agent',t:'Trade name',g:'Generic name',y:'e.g. Benzodiazepine',c:'e.g. 10 mg/mL',d:'e.g. 1-2.5 mg/kg'};
+ST.cf=ST.cf||FIELDS.map(f=>f[0]);ST.cg=ST.cg||CG.map(g=>g[0]);ST.cmode=ST.cmode||'mix';ST.clim=ST.clim||25;ST.cs=ST.cs||{};
+const sameTG=r=>comp(r.t)===comp(r.g);
+const fieldOk=(r,f)=>!((f==='t'||f==='g')&&sameTG(r));
+const ckey=(r,f)=>r.g+'|'+f;
+function parseAmt(s){s=String(s).toLowerCase().replace(/[μµ]g/g,'mcg');
+  const nums=(s.match(/\d*\.\d+|\d+/g)||[]).map(Number);
+  const u=/mcg|microgram|\bug\b/.test(s)?'mcg':/\bunits?\b|\bu\b|\biu\b/.test(s)?'units':/mg|milligram/.test(s)?'mg':/%/.test(s)?'pct':'';
+  const kg=/kg|kilo/.test(s),time=/min/.test(s)?'min':/hr|hour|\/\s*h\b/.test(s)?'hr':'';return {nums,u,kg,time}}
+const setEq=(a,b)=>{const A=[...new Set(a)].sort((x,y)=>x-y),B=[...new Set(b)].sort((x,y)=>x-y);return A.length===B.length&&A.every((x,i)=>Math.abs(x-B[i])<1e-9)};
+function gradeAmt(spec,ans,dose){const p=parseAmt(ans);if(!p.nums.length)return {ok:false};
+  if(spec.pct&&p.u==='pct'&&setEq(p.nums,[spec.pct]))return {ok:true};
+  const numsOk=setEq(p.nums.filter(x=>!(spec.x||[]).includes(x)),spec.n);
+  if(!numsOk&&((p.u==='mg'&&spec.u==='mcg')||(p.u==='mcg'&&spec.u==='mg'))){const f=p.u==='mg'?1000:0.001;if(setEq(p.nums.map(x=>+(x*f).toPrecision(6)),spec.n)){p.u=spec.u;return dose&&(!!p.kg!==!!spec.kg||(p.time||'')!==(spec.time||''))?{ok:false,hint:'Right amount, but check per kg / per time.'}:{ok:true}}}
+  let unitOk=p.u===spec.u,why=[];if(!unitOk)why.push(p.u?'the unit should be '+spec.u:'add the unit ('+spec.u+')');
+  if(dose){if(!!p.kg!==!!spec.kg){unitOk=false;why.push(spec.kg?'it is per kg':'it is NOT per kg')}
+    if((p.time||'')!==(spec.time||'')){unitOk=false;why.push(spec.time?'it is per '+spec.time:'no per-time')}}
+  return {ok:numsOk&&unitOk,hint:numsOk&&!unitOk?'Numbers right: '+why.join(', ')+'.':''}}
+const nameOk=(list,ans)=>{const a=comp(ans);return !!a&&list.some(x=>{const t=comp(x);return a===t||lev(a,t)<=tolOf(t.length)})};
+function gradeField(r,f,ans){
+  if(f==='a')return {ok:gradeClass({k:[CGK[r.a]]},ans)==='ok'};
+  if(f==='t')return {ok:nameOk([r.t].concat(r.ta||[]),ans)};
+  if(f==='g')return {ok:nameOk([r.g],ans)};
+  if(f==='y'){const g=gradeClass({k:r.yk},ans);return {ok:g==='ok',hint:g==='part'?'Partly right.':''}}
+  if(f==='c')return gradeAmt(r.c,ans,false);
+  return gradeAmt(r.d,ans,true)}
+const cAns=(r,f)=>f==='a'?CGN[r.a]:f==='t'?r.t:f==='g'?r.g:f==='y'?r.y:f==='c'?r.c.t:r.d.t;
+function ccMissed(){const out=[];CR.forEach((r,ri)=>{if(!ST.cg.includes(r.a))return;ST.cf.forEach(f=>{const s=ST.cs[ckey(r,f)];if(fieldOk(r,f)&&s&&s.last===false)out.push({ri,f:[f]})})});return out}
+function startCC(missed){let cards;
+  if(missed)cards=ccMissed();
+  else{const rows=CR.map((r,ri)=>ri).filter(ri=>ST.cg.includes(CR[ri].a));
+    if(ST.cmode==='mix'){cards=[];rows.forEach(ri=>ST.cf.forEach(f=>{if(fieldOk(CR[ri],f))cards.push({ri,f:[f]})}))}
+    else cards=rows.map(ri=>{let fs=ST.cf.filter(f=>fieldOk(CR[ri],f));if(fs.includes('g'))fs=fs.filter(f=>f!=='t');return {ri,f:fs}}).filter(c=>c.f.length)}
+  cards=shuffle(cards);if(!missed&&ST.clim!=='all')cards=cards.slice(0,+ST.clim);
+  if(!cards.length){alert('Nothing to drill with these settings.');return}
+  SES={kind:'card',cards,pos:0,label:missed?'Drug card · missed':'Drug card',firstRight:0,firstTotal:0,missed:new Set()};renderCard()}
+function rowTable(rows){return `<table class="ctab"><thead><tr><th>Generic</th><th>Trade</th><th>Drug type</th><th>Conc.</th><th>IV dose</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.g)}</b></td><td>${esc(r.t)}</td><td>${esc(r.y)}</td><td>${esc(r.c.t)}</td><td>${esc(r.d.t)}</td></tr>`).join('')}</tbody></table>`}
+function renderCC(){const M=$('#main');if(SES.pos>=SES.cards.length)return renderEnd();
+  const card=SES.cards[SES.pos],r=CR[card.ri],byTrade=card.f.includes('g');
+  const pct=Math.round(100*SES.pos/SES.cards.length);
+  let h=`<div class="row" style="justify-content:space-between"><span class="eyebrow">${esc(SES.label)} · ${SES.pos+1} of ${SES.cards.length}${card.re?' · try again':''}</span><button class="b ghost small" id="quit" type="button">End session</button></div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <div><div class="eyebrow">${byTrade?'Trade name':card.f.includes('a')?'Drug':esc(CGN[r.a])}</div><div class="drug">${byTrade?esc(r.t):esc(r.g)+(card.f.includes('t')?'':` <span class="brand">(${esc(r.t)})</span>`)}</div></div>`;
+  card.f.forEach((f,k)=>{const res=card.res&&card.res[f];
+    h+=`<div class="ccrow"><label class="eyebrow" for="cf${k}">${esc(FNAME[f])}</label>`;
+    if(!res)h+=`<input type="text" class="cin" id="cf${k}" data-f="${f}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(PH[f])}">`;
+    else h+=`<div class="verdict v-${res.ok?'ok':'no'}">${res.ok?'✓':'✗'} ${res.ok?'':`<span class="typed">${esc(res.typed||'—')}</span>`}<b>${esc(cAns(r,f))}</b>${!res.ok?` <button class="b ghost small" data-cover="${f}" type="button" style="margin-left:6px">I had it ✓</button>`:''}${res.hint&&!res.ok?`<div class="hint">${esc(res.hint)}</div>`:''}</div>`;
+    h+=`</div>`});
+  if(!card.res)h+=`<div class="row"><button class="b" id="ccgo" type="button">Check</button><span class="note"><kbd>Enter</kbd> ${card.f.length>1?'moves to the next box':'checks'}</span></div>`;
+  else h+=`<div><div class="eyebrow">Full row on the card</div>${rowTable([r])}<p class="note" style="margin-top:4px">Type of agent: ${esc(CGN[r.a])}</p></div><div class="row"><button class="b" id="next" type="button">Next →</button><span class="note"><kbd>Enter</kbd></span></div>`;
+  M.innerHTML=h;wireQuit();
+  if(!card.res){const ins=[...document.querySelectorAll('.cin')];ins[0].focus();
+    const go=()=>{card.res={};ins.forEach(el=>{const g=gradeField(r,el.dataset.f,el.value);card.res[el.dataset.f]={ok:g.ok,hint:g.hint,typed:el.value}});renderCC()};
+    ins.forEach((el,k)=>el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(k<ins.length-1)ins[k+1].focus();else go()}});$('#ccgo').onclick=go}
+  else{document.querySelectorAll('[data-cover]').forEach(b=>b.onclick=()=>{card.res[b.dataset.cover].ok=true;renderCC()});
+    const n=$('#next');n.focus();n.onclick=()=>{const wrong=[];card.f.forEach(f=>{const ok=card.res[f].ok,k=ckey(r,f),s=ST.cs[k]||{r:0,m:0};
+        if(!card.re){SES.firstTotal++;if(ok)SES.firstRight++}
+        if(ok)s.r++;else{s.m++;wrong.push(f);SES.missed.add(r.g)}s.last=ok;ST.cs[k]=s});save();
+      if(wrong.length){const at=Math.min(SES.pos+4,SES.cards.length);SES.cards.splice(at,0,{ri:card.ri,f:wrong,re:true})}
+      SES.pos++;renderCC()}}}
+function renderCardTab(M){const nm=ccMissed().length;
+  M.innerHTML=`<div><h2>Drug card</h2><p class="note">From your MHSA Adult Drug Card (11/19/26). Pick what you want to type. Pick several and they get mixed together.</p></div>
+  <div><div class="eyebrow">What to type</div>${chipRow(FIELDS,ST.cf,'data-cf')}<div class="row" style="margin-top:8px"><button class="b ghost small" id="cfall" type="button">All fields</button></div></div>
+  <div><div class="eyebrow">Which drugs</div>${chipRow(CG.map(g=>[g[0],g[1]]),ST.cg,'data-cg')}<div class="row" style="margin-top:8px"><button class="b ghost small" id="cgall" type="button">All</button><button class="b ghost small" id="cgnone" type="button">None</button></div></div>
+  <div><div class="eyebrow">How</div>${chipRow([['mix','Mixed: one blank per question'],['row','Whole row: every chosen field per drug']],[ST.cmode],'data-cm')}</div>
+  <div><div class="eyebrow">How many questions</div>${chipRow([[10,10],[25,25],[50,50],['all','All']],[ST.clim],'data-cl')}</div>
+  <p class="note">Doses and concentrations: type the numbers and the unit, like <i>0.6-1.2 mg/kg</i> or <i>2-20 mcg/min</i>. "/mL" is optional. A mixed-up unit (mg vs mcg, per kg, per min) counts as wrong.</p>
+  <div class="row"><button class="b" id="go" type="button">Start</button><button class="b ghost" id="miss" type="button" ${nm?'':'disabled'}>Missed pile (${nm})</button></div>
+  <details><summary class="note" style="cursor:pointer"><b>See the whole card</b></summary><div style="margin-top:8px;overflow-x:auto">${CG.map(g=>`<div class="eyebrow" style="margin-top:10px">${esc(g[1])}</div>`+rowTable(CR.filter(r=>r.a===g[0]))).join('')}</div></details>`;
+  const tog=(arr,k)=>arr.includes(k)?arr.filter(x=>x!==k):[...arr,k];
+  M.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{ST.cf=tog(ST.cf,b.dataset.cf);save();render()});
+  M.querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>{ST.cg=tog(ST.cg,b.dataset.cg);save();render()});
+  M.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{ST.cmode=b.dataset.cm;save();render()});
+  M.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{ST.clim=b.dataset.cl==='all'?'all':+b.dataset.cl;save();render()});
+  $('#cfall').onclick=()=>{ST.cf=FIELDS.map(f=>f[0]);save();render()};$('#cgall').onclick=()=>{ST.cg=CG.map(g=>g[0]);save();render()};$('#cgnone').onclick=()=>{ST.cg=[];save();render()};
+  $('#go').onclick=()=>{if(!ST.cf.length){alert('Pick at least one thing to type.');return}startCC(false)};$('#miss').onclick=()=>startCC(true)}
 
 /* ---------- tabs ---------- */
 function chipRow(list,sel,attr){return `<div class="chips">${list.map(([k,l])=>`<button class="chip" type="button" ${attr}="${k}" aria-pressed="${sel.includes(k)}">${esc(l)}</button>`).join('')}</div>`}
@@ -276,6 +362,7 @@ function render(){document.querySelectorAll('.tab').forEach(t=>t.setAttribute('a
     M.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{ST.plim=b.dataset.pl==='all'?'all':+b.dataset.pl;save();render()});
     $('#all').onclick=()=>{ST.psecs=SECS.map(s=>s[0]);save();render()};$('#none').onclick=()=>{ST.psecs=[];save();render()};
     $('#dumpset').onchange=e=>{ST.dump=e.target.checked;save()};$('#go').onclick=()=>startPractice(false);$('#miss').onclick=()=>startPractice(true);
+  }else if(ST.tab==='card'){renderCardTab(M);
   }else if(ST.tab==='notes'){
     M.innerHTML=`<div><h2>Notes</h2><p class="note">All of your notes, cleaned up. The words you type in the drill are in bold.</p></div>
     <input type="text" id="q" placeholder="Search a drug, class or fact…" autocomplete="off">
