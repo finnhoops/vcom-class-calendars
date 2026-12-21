@@ -91,19 +91,21 @@ button.reset:hover{background:var(--blue3)}
 <header>
   <div class="ribbon">Dec 21 – Jan 2</div>
   <h1>Winter Break <em>Study Schedule</em></h1>
-  <p class="sub">one full case a day + about two cozy hours of review</p>
+  <p class="sub">one full case a day + about two cozy hours of review + your drug card &amp; Drug Notes</p>
   <p class="flourish">✿ ❄ ✿ ❄ ✿</p>
 </header>
 
 <section class="daily">
   <div class="tape"></div>
-  <h2>Every day <span class="tag">~2½–3 hours</span></h2>
+  <h2>Every day <span class="tag">~3–3½ hours</span></h2>
   <ol>
     <li><b>Full case</b> on your <a href="https://claude.ai/artifact/NWtfFhucA5dQpefdLqboyr" target="_blank" rel="noopener">talk-through page</a> (30–45 min). Do it first, then spend 5 min looking at where you lost points.</li>
-    <li><b>Warm-up</b> (10 min): Dose Dash, Drug Notes or Dose Drills.</li>
+    <li><b>Warm-up</b> (10 min): Dose Dash or Dose Drills.</li>
     <li><b>Clinical Overview</b> (45 min): read the tab, then do its quiz.</li>
     <li><b>Second block</b> (45 min): one of your class sites.</li>
     <li><b>EKG</b> (20 min): a different EKG site each day.</li>
+    <li><b>Write out your drug card</b> (15 min): write it from memory on paper, then check it against the 11/19 card and fix what you missed in red.</li>
+    <li><b>Drug Notes</b> (15 min): a round on <a href="https://finnhoops.github.io/vcom-class-calendars/drug-notes/" target="_blank" rel="noopener">Drug Notes</a>. It brings back the drugs you missed first.</li>
   </ol>
 </section>
 
@@ -151,20 +153,22 @@ const L={
 };
 const a=(k,t)=>`<a href="${L[k][1]}" target="_blank" rel="noopener">${t||L[k][0]}</a>`;
 const CASE=[`${a('case')}`,'30–45'];
+const CARD=['✍️ Write out your drug card from memory, then check it','15'];
+const NOTES=[`${a('notes')}`,'15'];
 const D=[
- ['2026-12-21',0,[CASE,[`Warm-up: ${a('dash')}`,'10'],[`${a('co')}: Part 1 Pre-op + Part 2 Machine`,'45'],[`${a('bs4')}: induction & intubation parts`,'45'],[`${a('ekgd')}`,'20']]],
- ['2026-12-22',0,[CASE,[`Warm-up: ${a('notes')}`,'10'],[`${a('co')}: Part 3 Monitors + Part 4 Airway`,'45'],[`${a('bs4')}: maintenance & emergence parts`,'45'],[`${a('ekgq')}`,'20']]],
- ['2026-12-23',0,[CASE,[`Warm-up: ${a('drills')}`,'10'],[`${a('co')}: Part 5 Induction + Part 6 Maintenance`,'45'],[`${a('co','Clinical Overview')}: Refresh 15, drug card & timing`,'45'],[`${a('ekgr')}`,'20']]],
- ['2026-12-24',0,[CASE,[`Warm-up: ${a('dash')}`,'10'],[`${a('co')}: Part 7 Emergence + Part 8 Relaxants & locals`,'45'],[`${a('pharm')}`,'45'],[`${a('ekgdesc')}`,'20']]],
- ['2026-12-25',1,[CASE,[`${a('dash')} + ${a('notes')}, just for fun`,'30']]],
- ['2026-12-26',0,[CASE,[`Warm-up: ${a('notes')}`,'10'],[`${a('co')}: Part 9 Heart drugs + Part 10 Other meds`,'45'],[`${a('co','Clinical Overview')}: Refresh 17, pharm concepts`,'45'],[`${a('ekgf')}`,'20']]],
- ['2026-12-27',0,[CASE,[`Warm-up: ${a('drills')}`,'10'],[`${a('co')}: Part 11 Fluids & labs + Part 12 EKG`,'45'],[`${a('phys4')}`,'45'],[`${a('ekgd')}`,'20']]],
- ['2026-12-28',0,[CASE,[`Warm-up: ${a('dash')}`,'10'],[`${a('co')}: Part 13 Conditions + Part 14 Numbers`,'45'],[`${a('co','Clinical Overview')}: Refresh 16, gases, tanks & codes`,'45'],[`${a('ekgq')}`,'20']]],
- ['2026-12-29',0,[CASE,[`Warm-up: ${a('notes')}`,'10'],[`${a('co')}: Final mix`,'45'],[`${a('physf')}`,'45'],[`${a('ekgr')}`,'20']]],
- ['2026-12-30',0,[CASE,[`Warm-up: ${a('drills')}`,'10'],[`${a('co')}: your 2 weakest parts (no ✓ yet)`,'45'],[`${a('kirk')}`,'45'],[`${a('ekgdesc')}`,'20']]],
- ['2026-12-31',0,[CASE,[`Warm-up: ${a('dash')}`,'10'],[`${a('co')}: Refresh 15, 16 & 17 quizzes again`,'45'],[`${a('pharmx')}`,'45'],[`${a('ekgf')}`,'20']]],
- ['2027-01-01',1,[CASE,[`${a('ekgd')} + ${a('dash')}`,'30']]],
- ['2027-01-02',0,[CASE,[`Warm-up: ${a('notes')}`,'10'],[`${a('co')}: Final mix, aim to get every question right`,'45'],[`${a('physfx')} or ${a('kirkx')}`,'45'],[`${a('ekgq')}`,'20']]],
+ ['2026-12-21',0,[CASE,[`Warm-up: ${a('dash')}`,'10'],[`${a('co')}: Part 1 Pre-op + Part 2 Machine`,'45'],[`${a('bs4')}: induction & intubation parts`,'45'],[`${a('ekgd')}`,'20'],CARD,NOTES]],
+ ['2026-12-22',0,[CASE,[`Warm-up: ${a('drills')}`,'10'],[`${a('co')}: Part 3 Monitors + Part 4 Airway`,'45'],[`${a('bs4')}: maintenance & emergence parts`,'45'],[`${a('ekgq')}`,'20'],CARD,NOTES]],
+ ['2026-12-23',0,[CASE,[`Warm-up: ${a('drills')}`,'10'],[`${a('co')}: Part 5 Induction + Part 6 Maintenance`,'45'],[`${a('co','Clinical Overview')}: Refresh 15, drug card & timing`,'45'],[`${a('ekgr')}`,'20'],CARD,NOTES]],
+ ['2026-12-24',0,[CASE,[`Warm-up: ${a('dash')}`,'10'],[`${a('co')}: Part 7 Emergence + Part 8 Relaxants & locals`,'45'],[`${a('pharm')}`,'45'],[`${a('ekgdesc')}`,'20'],CARD,NOTES]],
+ ['2026-12-25',1,[CASE,[`${a('dash')}, just for fun`,'15'],CARD,NOTES]],
+ ['2026-12-26',0,[CASE,[`Warm-up: ${a('dash')}`,'10'],[`${a('co')}: Part 9 Heart drugs + Part 10 Other meds`,'45'],[`${a('co','Clinical Overview')}: Refresh 17, pharm concepts`,'45'],[`${a('ekgf')}`,'20'],CARD,NOTES]],
+ ['2026-12-27',0,[CASE,[`Warm-up: ${a('drills')}`,'10'],[`${a('co')}: Part 11 Fluids & labs + Part 12 EKG`,'45'],[`${a('phys4')}`,'45'],[`${a('ekgd')}`,'20'],CARD,NOTES]],
+ ['2026-12-28',0,[CASE,[`Warm-up: ${a('dash')}`,'10'],[`${a('co')}: Part 13 Conditions + Part 14 Numbers`,'45'],[`${a('co','Clinical Overview')}: Refresh 16, gases, tanks & codes`,'45'],[`${a('ekgq')}`,'20'],CARD,NOTES]],
+ ['2026-12-29',0,[CASE,[`Warm-up: ${a('drills')}`,'10'],[`${a('co')}: Final mix`,'45'],[`${a('physf')}`,'45'],[`${a('ekgr')}`,'20'],CARD,NOTES]],
+ ['2026-12-30',0,[CASE,[`Warm-up: ${a('drills')}`,'10'],[`${a('co')}: your 2 weakest parts (no ✓ yet)`,'45'],[`${a('kirk')}`,'45'],[`${a('ekgdesc')}`,'20'],CARD,NOTES]],
+ ['2026-12-31',0,[CASE,[`Warm-up: ${a('dash')}`,'10'],[`${a('co')}: Refresh 15, 16 & 17 quizzes again`,'45'],[`${a('pharmx')}`,'45'],[`${a('ekgf')}`,'20'],CARD,NOTES]],
+ ['2027-01-01',1,[CASE,[`${a('ekgd')} + ${a('dash')}`,'30'],CARD,NOTES]],
+ ['2027-01-02',0,[CASE,[`Warm-up: ${a('dash')}`,'10'],[`${a('co')}: Final mix, aim to get every question right`,'45'],[`${a('physfx')} or ${a('kirkx')}`,'45'],[`${a('ekgq')}`,'20'],CARD,NOTES]],
 ];
 const KEY='study-schedule-winter-v1';
 let S={}; try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
