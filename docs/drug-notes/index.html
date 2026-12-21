@@ -251,12 +251,12 @@ function renderEnd(){const M=$('#main');const pct=SES.firstTotal?Math.round(100*
 
 /* ---------- Drug card tab ---------- */
 const {groups:CG,rows:CR}=window.DRUG_CARD;const CGN=Object.fromEntries(CG.map(g=>[g[0],g[1]])),CGK=Object.fromEntries(CG.map(g=>[g[0],g[2]]));
-const FIELDS=[['a','Type of agent'],['t','Trade name'],['g','Generic name'],['y','Drug type'],['c','Standard concentration'],['d','IV dose']];
+const FIELDS=[['a','Type of agent'],['t','Trade name'],['g','Generic name'],['y','Drug type'],['c','Standard concentration'],['d','IV dose'],['on','Onset'],['pk','Peak'],['du','Duration']];
 const FNAME=Object.fromEntries(FIELDS);
-const PH={a:'e.g. Induction agent',t:'Trade name',g:'Generic name',y:'e.g. Benzodiazepine',c:'e.g. 10 mg/mL',d:'e.g. 1-2.5 mg/kg'};
+const PH={a:'e.g. Induction agent',t:'Trade name',g:'Generic name',y:'e.g. Benzodiazepine',c:'e.g. 10 mg/mL',d:'e.g. 1-2.5 mg/kg',on:'e.g. 30-60 sec',pk:'e.g. 3-5 min, or np',du:'e.g. 2-4 hr'};
 ST.cf=ST.cf||FIELDS.map(f=>f[0]);ST.cg=ST.cg||CG.map(g=>g[0]);ST.cmode=ST.cmode||'mix';ST.clim=ST.clim||25;ST.cs=ST.cs||{};
 const sameTG=r=>comp(r.t)===comp(r.g);
-const fieldOk=(r,f)=>!((f==='t'||f==='g')&&sameTG(r));
+const fieldOk=(r,f)=>!((f==='t'||f==='g')&&sameTG(r))&&!(['on','pk','du'].includes(f)&&!r.tm);
 const ckey=(r,f)=>r.g+'|'+f;
 function parseAmt(s){s=String(s).toLowerCase().replace(/[μµ]g/g,'mcg');
   const nums=(s.match(/\d*\.\d+|\d+/g)||[]).map(Number);
@@ -271,15 +271,24 @@ function gradeAmt(spec,ans,dose){const p=parseAmt(ans);if(!p.nums.length)return 
   if(dose){if(!!p.kg!==!!spec.kg){unitOk=false;why.push(spec.kg?'it is per kg':'it is NOT per kg')}
     if((p.time||'')!==(spec.time||'')){unitOk=false;why.push(spec.time?'it is per '+spec.time:'no per-time')}}
   return {ok:numsOk&&unitOk,hint:numsOk&&!unitOk?'Numbers right: '+why.join(', ')+'.':''}}
+function parseT(s){s=String(s).toLowerCase();const nums=(s.match(/\d*\.\d+|\d+/g)||[]).map(Number);
+  const u=/sec|\bs\b/.test(s)?'sec':/min/.test(s)?'min':/hr|hour|\bh\b/.test(s)?'hr':'';return {nums,u}}
+function gradeTime(list,ans){const a=comp(ans);if(!a)return {ok:false};let hint='';
+  if(/^(np|nopeak|none|no)$/.test(a))return {ok:list.includes('np')};
+  for(const acc of list){if(acc==='np')continue;
+    if(/\d/.test(acc)){const p=parseT(ans),q=parseT(acc);if(setEq(p.nums,q.nums)){if(p.u===q.u)return {ok:true};hint='Numbers right: the unit should be '+q.u+'.'}}
+    else{const t=comp(acc);if(a===t||a.includes(t)||lev(a,t)<=tolOf(t.length))return {ok:true}}}
+  return {ok:false,hint}}
 const nameOk=(list,ans)=>{const a=comp(ans);return !!a&&list.some(x=>{const t=comp(x);return a===t||lev(a,t)<=tolOf(t.length)})};
 function gradeField(r,f,ans){
   if(f==='a')return {ok:gradeClass({k:[CGK[r.a]]},ans)==='ok'};
   if(f==='t')return {ok:nameOk([r.t].concat(r.ta||[]),ans)};
   if(f==='g')return {ok:nameOk([r.g],ans)};
   if(f==='y'){const g=gradeClass({k:r.yk},ans);return {ok:g==='ok',hint:g==='part'?'Partly right.':''}}
+  if(f==='on'||f==='pk'||f==='du')return gradeTime(r.tm[f],ans);
   if(f==='c')return gradeAmt(r.c,ans,false);
   return gradeAmt(r.d,ans,true)}
-const cAns=(r,f)=>f==='a'?CGN[r.a]:f==='t'?r.t:f==='g'?r.g:f==='y'?r.y:f==='c'?r.c.t:r.d.t;
+const cAns=(r,f)=>r.tm&&r.tm[f]?r.tm[f][0]:f==='a'?CGN[r.a]:f==='t'?r.t:f==='g'?r.g:f==='y'?r.y:f==='c'?r.c.t:r.d.t;
 function ccMissed(){const out=[];CR.forEach((r,ri)=>{if(!ST.cg.includes(r.a))return;ST.cf.forEach(f=>{const s=ST.cs[ckey(r,f)];if(fieldOk(r,f)&&s&&s.last===false)out.push({ri,f:[f]})})});return out}
 function startCC(missed){let cards;
   if(missed)cards=ccMissed();
@@ -289,7 +298,7 @@ function startCC(missed){let cards;
   cards=shuffle(cards);if(!missed&&ST.clim!=='all')cards=cards.slice(0,+ST.clim);
   if(!cards.length){alert('Nothing to drill with these settings.');return}
   SES={kind:'card',cards,pos:0,label:missed?'Drug card · missed':'Drug card',firstRight:0,firstTotal:0,missed:new Set()};renderCard()}
-function rowTable(rows){return `<table class="ctab"><thead><tr><th>Generic</th><th>Trade</th><th>Drug type</th><th>Conc.</th><th>IV dose</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.g)}</b></td><td>${esc(r.t)}</td><td>${esc(r.y)}</td><td>${esc(r.c.t)}</td><td>${esc(r.d.t)}</td></tr>`).join('')}</tbody></table>`}
+function rowTable(rows){return `<table class="ctab"><thead><tr><th>Generic</th><th>Trade</th><th>Drug type</th><th>Conc.</th><th>IV dose</th><th>Onset</th><th>Peak</th><th>Duration</th></tr></thead><tbody>${rows.map(r=>{const tm=r.tm||{},cell=f=>tm[f]?`<td>${(tm.mm||'').split(' ').includes(f)?'<b title="Morgan &amp; Mikhail">'+esc(tm[f][0])+'</b>':esc(tm[f][0])}</td>`:'<td>—</td>';return `<tr><td><b>${esc(r.g)}</b></td><td>${esc(r.t)}</td><td>${esc(r.y)}</td><td>${esc(r.c.t)}</td><td>${esc(r.d.t)}</td>${cell('on')}${cell('pk')}${cell('du')}</tr>`+(tm.note?`<tr><td></td><td colspan="7" class="note" style="border-bottom:1px solid var(--line)">${esc(tm.note)}</td></tr>`:'')}).join('')}</tbody></table>`}
 function renderCC(){const M=$('#main');if(SES.pos>=SES.cards.length)return renderEnd();
   const card=SES.cards[SES.pos],r=CR[card.ri],byTrade=card.f.includes('g');
   const pct=Math.round(100*SES.pos/SES.cards.length);
@@ -319,7 +328,7 @@ function renderCardTab(M){const nm=ccMissed().length;
   <div><div class="eyebrow">Which drugs</div>${chipRow(CG.map(g=>[g[0],g[1]]),ST.cg,'data-cg')}<div class="row" style="margin-top:8px"><button class="b ghost small" id="cgall" type="button">All</button><button class="b ghost small" id="cgnone" type="button">None</button></div></div>
   <div><div class="eyebrow">How</div>${chipRow([['mix','Mixed: one blank per question'],['row','Whole row: every chosen field per drug']],[ST.cmode],'data-cm')}</div>
   <div><div class="eyebrow">How many questions</div>${chipRow([[10,10],[25,25],[50,50],['all','All']],[ST.clim],'data-cl')}</div>
-  <p class="note">Doses and concentrations: type the numbers and the unit, like <i>0.6-1.2 mg/kg</i> or <i>2-20 mcg/min</i>. "/mL" is optional. A mixed-up unit (mg vs mcg, per kg, per min) counts as wrong.</p>
+  <p class="note">Doses and concentrations: type the numbers and the unit, like <i>0.6-1.2 mg/kg</i> or <i>2-20 mcg/min</i>. "/mL" is optional. A mixed-up unit (mg vs mcg, per kg, per min) counts as wrong. For timing, type the number and sec/min/hr (like <i>30-60 sec</i>). If there's no peak, type <i>np</i>. In the table, <b>bold</b> timings are Morgan &amp; Mikhail's numbers; the rest are from your lectures or a standard reference where the book gives none.</p>
   <div class="row"><button class="b" id="go" type="button">Start</button><button class="b ghost" id="miss" type="button" ${nm?'':'disabled'}>Missed pile (${nm})</button></div>
   <details><summary class="note" style="cursor:pointer"><b>See the whole card</b></summary><div style="margin-top:8px;overflow-x:auto">${CG.map(g=>`<div class="eyebrow" style="margin-top:10px">${esc(g[1])}</div>`+rowTable(CR.filter(r=>r.a===g[0]))).join('')}</div></details>`;
   const tog=(arr,k)=>arr.includes(k)?arr.filter(x=>x!==k):[...arr,k];

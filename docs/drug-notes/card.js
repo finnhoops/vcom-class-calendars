@@ -52,5 +52,42 @@ const R=[
 /* glyco/atropine (perioperative bradycardia dosing) */
 R[21].c=mg([0.2],"0.2 mg/mL");R[21].d=mg([0.2,0.4],"0.2-0.4 mg");
 R[22].c=mg([0.1,0.4],"0.1 or 0.4 mg/mL");R[22].d=mg([0.2,0.4],"0.2-0.4 mg");
+/* Onset / peak / duration: Morgan & Mikhail where the book gives an IV number, otherwise lecture/reference ("Drug Card Onset Peak Duration.pdf").
+   First item = shown answer; the rest = also accepted. "np" = no peak. mm = which cells come from M&M. */
+const TM={
+ Propofol:{on:["30-45 sec","rapid"],pk:["1 min","60 sec"],du:["3-10 min"]},
+ Etomidate:{on:["30-40 sec"],pk:["1 min","60 sec"],du:["3-10 min"]},
+ Ketamine:{on:["30-60 sec"],pk:["1 min","60 sec"],du:["10-20 min"],note:"IM (M&M): onset within 5 min, peak 10-15 min"},
+ Midazolam:{on:["1-5 min"],pk:["3-5 min"],du:["1-2 hr"]},
+ Diazepam:{on:["1-3 min"],pk:["5 min"],du:["15-60 min"]},
+ Flumazenil:{on:["< 1 min"],pk:["6-10 min"],du:["1-2 hr"],mm:"on du",note:"may need a repeat dose (re-sedation)"},
+ Dexmedetomidine:{on:["5-10 min","rapid"],pk:["15-30 min"],du:["half-life 2-3 hr","2-3 hr"],mm:"du"},
+ Morphine:{on:["15-20 min"],pk:["20-30 min"],du:["3-4 hr"],mm:"pk",note:"intrathecal duration 12-18 hr (M&M)"},
+ Hydromorphone:{on:["2-5 min"],pk:["20-30 min"],du:["2-4 hr"],mm:"pk",note:"intrathecal duration 12-18 hr (M&M)"},
+ Fentanyl:{on:["3-10 min"],pk:["3-5 min"],du:["60 min","1 hr"],mm:"on du"},
+ Remifentanil:{on:["1 min","60 sec"],pk:["1.5 min","90 sec"],du:["3-10 min","3 min"],note:"half-life about 3 min (M&M)"},
+ Naloxone:{on:["1-2 min"],pk:["5 min"],du:["30-45 min"],mm:"du"},
+ Ondansetron:{on:["immediate"],pk:["30-60 min"],du:["4 hr"],mm:"on"},
+ Dexamethasone:{on:["1-2 hr"],pk:["np"],du:["24+ hr","24 hr"]},
+ Metoclopramide:{on:["3-5 min"],pk:["np"],du:["1-2 hr"],mm:"on"},
+ Succinylcholine:{on:["30-60 sec"],pk:["60 sec","1 min"],du:["< 10 min","5-10 min"],mm:"on du"},
+ Rocuronium:{on:["60-90 sec"],pk:["1-3 min"],du:["up to 90 min","90 min"],mm:"on du",note:"M&M: at 0.9-1.2 mg/kg (RSI dose)"},
+ Vecuronium:{on:["3-4 min"],pk:["np"],du:["30-50 min"]},
+ Cisatracurium:{on:["within 2 min","2 min"],pk:["np"],du:["intermediate","30-50 min"],mm:"on du"},
+ Neostigmine:{on:["5 min"],pk:["10 min"],du:["> 1 hr","1 hr"],mm:"on pk du"},
+ Sugammadex:{on:["within 2 min","2 min"],pk:["1-3 min"],du:["permanent binding","permanent","2 hr"],mm:"on"},
+ Glycopyrrolate:{on:["1 min"],pk:["5 min"],du:["2-4 hr"],mm:"du"},
+ Atropine:{on:["< 1 min"],pk:["2-4 min"],du:["30 min"],mm:"du"},
+ Phenylephrine:{on:["< 1 min"],pk:["1 min","60 sec"],du:["15 min"],mm:"du"},
+ Ephedrine:{on:["1 min","60 sec"],pk:["2-5 min"],du:["10-60 min"]},
+ Epinephrine:{on:["30-60 sec"],pk:["1 min","60 sec"],du:["5-10 min"],mm:"on"},
+ Norepinephrine:{on:["immediate"],pk:["1-2 min"],du:["1-2 min after the drip stops","1-2 min"]},
+ Vasopressin:{on:["< 1 min"],pk:["np"],du:["10-20 min"]},
+ Labetalol:{on:["2-5 min"],pk:["within 5 min","5 min"],du:["2-4 hr"],mm:"pk"},
+ Esmolol:{on:["30-60 sec"],pk:["2 min"],du:["5 min","9 min"],note:"elimination half-life 9 min (M&M)"},
+ Metoprolol:{on:["5 min"],pk:["20 min"],du:["1-3 hr"]},
+ Hydralazine:{on:["within 15 min","15 min"],pk:["15 min"],du:["2-4 hr"],mm:"on du"},
+ Lidocaine:{on:["45-90 sec"],pk:["1-2 min"],du:["10-20 min"]}};
+R.forEach(r=>{r.tm=TM[r.g]});
 window.DRUG_CARD={groups:G,rows:R};
 })();
