@@ -184,7 +184,7 @@ function renderCard(){if(SES.kind==='card')return renderCC();const M=$('#main');
   const pct=Math.round(100*SES.pos/SES.cards.length);
   let h=`<div class="row" style="justify-content:space-between"><span class="eyebrow">${esc(SES.label)} · ${SES.pos+1} of ${SES.cards.length}${card.re?' · try again':''}${card.fresh?' · new':''}</span><button class="b ghost small" id="quit" type="button">End session</button></div>
   <div class="bar"><i style="width:${pct}%"></i></div>
-  <div><div class="eyebrow">${esc(SNAME[d.s])}</div><div class="drug">${esc(d.n)}${d.b?` <span class="brand">(${esc(d.b)})</span>`:''}</div></div>`;
+  <div><div class="drug">${esc(d.n)}${d.b?` <span class="brand">(${esc(d.b)})</span>`:''}</div></div>`;
   if(card.stage==='dump'){
     h+=`<p class="note"><b>Brain dump:</b> type everything you remember about ${esc(d.n)}: class, cautions, side effects. It isn't graded. You'll compare it with your notes at the end.</p>
     <textarea id="dump" placeholder="Everything you know…">${esc(card.dump||'')}</textarea>
