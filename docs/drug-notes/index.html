@@ -174,7 +174,7 @@ function startToday(){const due=DR.map((d,i)=>({i,items:dueItems(d)})).filter(c=
 function startPractice(missedOnly){let pool=DR.map((d,i)=>i).filter(i=>ST.psecs.includes(DR[i].s));
   let cards=pool.map(i=>{const d=DR[i];let it=ST.pmode==='cls'?['c']:ST.pmode==='facts'?d.f.map((_,j)=>j):itemsOf(d);
     if(missedOnly)it=it.filter(x=>{const s=st(d,x);return s&&s.m>0&&s.b<2});return {i,items:it}}).filter(c=>c.items.length);
-  cards=shuffle(cards);if(ST.plim!=='all')cards=cards.slice(0,+ST.plim);
+  cards=shuffle(cards);if(!missedOnly){const ps=ST.pseen||{};cards.sort((a,b)=>(ps[DR[a.i].n]||0)-(ps[DR[b.i].n]||0))}if(ST.plim!=='all')cards=cards.slice(0,+ST.plim);
   startSession(cards,missedOnly?'Missed pile':'Practice')}
 
 function renderCard(){if(SES.kind==='card')return renderCC();const M=$('#main');
@@ -234,7 +234,7 @@ function renderCard(){if(SES.kind==='card')return renderCC();const M=$('#main');
   if(card.stage==='done'){const n=$('#next');n.focus();n.onclick=()=>finishCard(card,d)}
 }
 function wireQuit(){$('#quit').onclick=()=>{SES.pos=SES.cards.length;renderEnd()}}
-function finishCard(card,d){const wrong=[];
+function finishCard(card,d){const wrong=[];if(SES.label==='Practice'&&!card.re){ST.pseen=ST.pseen||{};ST.pseen[DR[card.i].n]=Date.now()}
   card.items.forEach(x=>{const r=card.res[x];const ok=!!(r&&r.ok);
     if(!card.re){SES.firstTotal++;if(ok)SES.firstRight++}
     mark(d,x,ok);if(!ok){wrong.push(x);SES.missed.add(DR[card.i].n)}});
@@ -295,7 +295,7 @@ function startCC(missed){let cards;
   else{const rows=CR.map((r,ri)=>ri).filter(ri=>ST.cg.includes(CR[ri].a));
     if(ST.cmode==='mix'){cards=[];rows.forEach(ri=>ST.cf.forEach(f=>{if(fieldOk(CR[ri],f))cards.push({ri,f:[f]})}))}
     else cards=rows.map(ri=>{let fs=ST.cf.filter(f=>fieldOk(CR[ri],f));if(fs.includes('g'))fs=fs.filter(f=>f!=='t');return {ri,f:fs}}).filter(c=>c.f.length)}
-  cards=shuffle(cards);if(!missed&&ST.clim!=='all')cards=cards.slice(0,+ST.clim);
+  cards=shuffle(cards);if(!missed){const at=c=>Math.max(0,...c.f.map(f=>(ST.cs[ckey(CR[c.ri],f)]||{}).at||0));cards.sort((a,b)=>at(a)-at(b))}if(!missed&&ST.clim!=='all')cards=cards.slice(0,+ST.clim);
   if(!cards.length){alert('Nothing to drill with these settings.');return}
   SES={kind:'card',cards,pos:0,label:missed?'Drug card · missed':'Drug card',firstRight:0,firstTotal:0,missed:new Set()};renderCard()}
 function rowTable(rows){return `<table class="ctab"><thead><tr><th>Generic</th><th>Trade</th><th>Drug type</th><th>Conc.</th><th>IV dose</th><th>Onset</th><th>Peak</th><th>Duration</th></tr></thead><tbody>${rows.map(r=>{const tm=r.tm||{},cell=f=>tm[f]?`<td>${(tm.mm||'').split(' ').includes(f)?'<b title="Morgan &amp; Mikhail">'+esc(tm[f][0])+'</b>':esc(tm[f][0])}</td>`:'<td>—</td>';return `<tr><td><b>${esc(r.g)}</b></td><td>${esc(r.t)}</td><td>${esc(r.y)}</td><td>${esc(r.c.t)}</td><td>${esc(r.d.t)}</td>${cell('on')}${cell('pk')}${cell('du')}</tr>`+(tm.note?`<tr><td></td><td colspan="7" class="note" style="border-bottom:1px solid var(--line)">${esc(tm.note)}</td></tr>`:'')}).join('')}</tbody></table>`}
@@ -319,7 +319,7 @@ function renderCC(){const M=$('#main');if(SES.pos>=SES.cards.length)return rende
   else{document.querySelectorAll('[data-cover]').forEach(b=>b.onclick=()=>{card.res[b.dataset.cover].ok=true;renderCC()});
     const n=$('#next');n.focus();n.onclick=()=>{const wrong=[];card.f.forEach(f=>{const ok=card.res[f].ok,k=ckey(r,f),s=ST.cs[k]||{r:0,m:0};
         if(!card.re){SES.firstTotal++;if(ok)SES.firstRight++}
-        if(ok)s.r++;else{s.m++;wrong.push(f);SES.missed.add(r.g)}s.last=ok;ST.cs[k]=s});save();
+        if(ok)s.r++;else{s.m++;wrong.push(f);SES.missed.add(r.g)}s.last=ok;if(!card.re)s.at=Date.now();ST.cs[k]=s});save();
       if(wrong.length){const at=Math.min(SES.pos+4,SES.cards.length);SES.cards.splice(at,0,{ri:card.ri,f:wrong,re:true})}
       SES.pos++;renderCC()}}}
 function renderCardTab(M){const nm=ccMissed().length;
